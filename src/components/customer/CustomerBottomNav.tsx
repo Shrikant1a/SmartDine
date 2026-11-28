@@ -70,6 +70,7 @@ export const CustomerBottomNav = memo(function CustomerBottomNav({
   return (
     <nav
       aria-label="Customer Navigation Bar"
+      style={{ position: "fixed", bottom: 0, left: 0, right: 0 }}
       className="fixed inset-x-0 bottom-0 z-50 select-none border-t border-slate-800/90 bg-slate-950/95 shadow-2xl backdrop-blur-md pb-[env(safe-area-inset-bottom,0px)]"
     >
       <div className="mx-auto grid h-16 max-w-xl grid-cols-5 items-center px-1">

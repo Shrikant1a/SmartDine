@@ -140,10 +140,8 @@ export function CustomerMenuView({
       )}
 
       <div
-        className={`space-y-5 pb-28 sm:pb-32 transition-all duration-700 ease-out ${
-          splashFinished
-            ? "opacity-100 translate-y-0"
-            : "opacity-0 translate-y-2 pointer-events-none"
+        className={`space-y-5 pb-28 sm:pb-32 transition-opacity duration-700 ease-out ${
+          splashFinished ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
       {/* Restaurant Banner & Locked Table Bar (Always visible at top) */}
@@ -412,14 +410,14 @@ export function CustomerMenuView({
           toast.success(`${t.added}: ${entry.name}`);
         }}
       />
-
-      {/* FIXED 5-TAB NATIVE BOTTOM NAVIGATION BAR */}
-      <CustomerBottomNav
-        activeTab={activeTab}
-        onTabChange={setActiveTab}
-        lang={lang}
-      />
     </div>
+
+    {/* FIXED 5-TAB NATIVE BOTTOM NAVIGATION BAR (Outside scrolling container to stay pinned to viewport) */}
+    <CustomerBottomNav
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      lang={lang}
+    />
     </>
   );
 }
