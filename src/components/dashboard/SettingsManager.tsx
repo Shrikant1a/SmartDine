@@ -55,7 +55,7 @@ export function SettingsManager({
           phone,
           logoUrl,
           gstNumber,
-          defaultGstPercent: Number(defaultGstPercent) || 5,
+          defaultGstPercent: !isNaN(Number(defaultGstPercent)) ? Number(defaultGstPercent) : 0,
           serviceChargePercent: Number(serviceChargePercent) || 0,
           wifiSsid,
           wifiPassword,

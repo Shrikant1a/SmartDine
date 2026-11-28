@@ -52,7 +52,7 @@ export function MenuManager({
   const [description, setDescription] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [basePrice, setBasePrice] = useState("");
-  const [gstPercent, setGstPercent] = useState("5");
+  const [gstPercent, setGstPercent] = useState("0");
   const [stockQty, setStockQty] = useState("");
   const [isVeg, setIsVeg] = useState(true);
   const [isRecommended, setIsRecommended] = useState(false);
@@ -68,7 +68,7 @@ export function MenuManager({
     setDescription("");
     setImageUrl("");
     setBasePrice("");
-    setGstPercent("5");
+    setGstPercent("0");
     setStockQty("");
     setIsVeg(true);
     setIsRecommended(false);
@@ -141,7 +141,7 @@ export function MenuManager({
         description,
         imageUrl,
         basePrice: Number(basePrice),
-        gstPercent: Number(gstPercent) || 5,
+        gstPercent: !isNaN(Number(gstPercent)) ? Number(gstPercent) : 0,
         isVeg,
         isRecommended,
         isPopular,

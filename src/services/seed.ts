@@ -63,7 +63,7 @@ async function runSeed() {
       description: "Contemporary Indian & Continental kitchen with freshly crafted dishes.",
       address: "12 MG Road, Indiranagar, Bengaluru 560038",
       phone: "+91 80 4123 5678",
-      default_gst_percent: 5.0,
+      default_gst_percent: 0.0,
       service_charge_percent: 0.0,
       wifi_ssid: "SmartDine_Guest_WiFi",
       wifi_password: "DineFresh@2026",
@@ -185,7 +185,7 @@ async function runSeed() {
     items.map((item) => ({
       ...item,
       restaurant_id: RESTAURANT_ID,
-      gst_percent: 5.0,
+      gst_percent: 0.0,
       is_available: true,
       is_archived: false,
     })),
