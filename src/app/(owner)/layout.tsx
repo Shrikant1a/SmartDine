@@ -7,6 +7,8 @@ import { RoleBadge } from "@/components/shared/RoleBadge";
 import { StaffSignOutButton } from "@/components/shared/StaffSignOutButton";
 import { AdminSidebarNav } from "@/components/dashboard/AdminSidebarNav";
 import { AdminLiveAlertListener } from "@/components/dashboard/AdminLiveAlertListener";
+import { AdminHeaderTitle } from "@/components/dashboard/AdminHeaderTitle";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 
 async function AdminGuard({ children }: { children: React.ReactNode }) {
   const session = await requireStaffRole(["owner", "manager"]);
@@ -44,11 +46,10 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
         {/* Desktop Top Header Bar with Live Alert Sound Controller */}
         <header className="hidden h-14 items-center justify-between border-b bg-card px-6 md:flex">
           <div className="flex items-center gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Live Restaurant Console
-            </h2>
+            <AdminHeaderTitle />
           </div>
           <div className="flex items-center gap-3">
+            <LanguageSwitcher variant="pill" />
             <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
           </div>
         </header>
@@ -60,6 +61,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
               <RoleBadge role={session.staff.role} />
             </div>
             <div className="flex items-center gap-2">
+              <LanguageSwitcher variant="compact" />
               <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
               <StaffSignOutButton />
             </div>

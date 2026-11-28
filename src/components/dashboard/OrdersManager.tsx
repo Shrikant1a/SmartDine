@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { formatINR } from "@/services/pricing";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import type { Order, OrderItem } from "@/types/database";
 import type { OrderStatus } from "@/constants/roles";
 import { toast } from "sonner";
@@ -30,6 +31,7 @@ export function OrdersManager({
   initialOrders: AdminOrderRow[];
   isOwner?: boolean;
 }) {
+  const { t } = useAdminLanguage();
   const [orders, setOrders] = useState<AdminOrderRow[]>(initialOrders);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [paymentFilter, setPaymentFilter] = useState<string>("all");
@@ -112,17 +114,15 @@ export function OrdersManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Order Management</h1>
-        <p className="text-sm text-muted-foreground">
-          Inspect all orders, filter by status or payment, settle cash/counter payments, and view item snapshots.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t.ordersManagement}</h1>
+        <p className="text-sm text-muted-foreground">{t.ordersDesc}</p>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative w-64">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search order #, table, guest..."
+            placeholder={t.searchOrdersPlaceholder}
             className="pl-8"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -134,12 +134,12 @@ export function OrdersManager({
           onChange={(e) => setStatusFilter(e.target.value)}
           className="h-9 rounded-md border border-input bg-background px-3 text-sm"
         >
-          <option value="all">All Order Statuses</option>
-          <option value="new">New</option>
-          <option value="preparing">Preparing</option>
-          <option value="ready">Ready</option>
-          <option value="served">Served</option>
-          <option value="cancelled">Cancelled</option>
+          <option value="all">{t.allOrderStatuses}</option>
+          <option value="new">{t.statusNew}</option>
+          <option value="preparing">{t.statusPreparing}</option>
+          <option value="ready">{t.statusReady}</option>
+          <option value="served">{t.statusServed}</option>
+          <option value="cancelled">{t.statusCancelled}</option>
         </select>
 
         <select
@@ -147,11 +147,11 @@ export function OrdersManager({
           onChange={(e) => setPaymentFilter(e.target.value)}
           className="h-9 rounded-md border border-input bg-background px-3 text-sm"
         >
-          <option value="all">All Payment Statuses</option>
-          <option value="pending">Pending</option>
-          <option value="paid">Paid</option>
-          <option value="failed">Failed</option>
-          <option value="refunded">Refunded</option>
+          <option value="all">{t.allPaymentStatuses}</option>
+          <option value="pending">{t.paymentPending}</option>
+          <option value="paid">{t.paymentPaid}</option>
+          <option value="failed">{t.paymentFailed}</option>
+          <option value="refunded">{t.paymentRefunded}</option>
         </select>
       </div>
 
@@ -159,7 +159,7 @@ export function OrdersManager({
         <CardContent className="divide-y p-0">
           {filtered.length === 0 ? (
             <p className="p-10 text-center text-sm text-muted-foreground">
-              No matching orders found.
+              {t.noOrdersFound}
             </p>
           ) : (
             filtered.map((order) => (
@@ -170,9 +170,17 @@ export function OrdersManager({
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{order.order_number}</span>
-                    <Badge variant="outline">Table {order.table_number}</Badge>
+                    <Badge variant="outline">{t.table} {order.table_number}</Badge>
                     <Badge variant="secondary" className="capitalize">
-                      {order.status}
+                      {order.status === "new"
+                        ? t.statusNew
+                        : order.status === "preparing"
+                          ? t.statusPreparing
+                          : order.status === "ready"
+                            ? t.statusReady
+                            : order.status === "served"
+                              ? t.statusServed
+                              : t.statusCancelled}
                     </Badge>
                     <Badge
                       variant={
@@ -180,11 +188,18 @@ export function OrdersManager({
                       }
                       className="capitalize"
                     >
-                      {order.payment_mode.replace("_", " ")}: {order.payment_status}
+                      {order.payment_mode.replace("_", " ")}:{" "}
+                      {order.payment_status === "paid"
+                        ? t.paymentPaid
+                        : order.payment_status === "pending"
+                          ? t.paymentPending
+                          : order.payment_status === "refunded"
+                            ? t.paymentRefunded
+                            : t.paymentFailed}
                     </Badge>
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    {order.items.length} items •{" "}
+                    {order.items.length} {t.items} •{" "}
                     {new Date(order.created_at).toLocaleString("en-IN")}
                   </p>
                 </div>
@@ -204,7 +219,7 @@ export function OrdersManager({
                       onClick={() => void markCashPaid(order)}
                     >
                       <Banknote className="mr-1.5 h-3.5 w-3.5 text-emerald-600" />
-                      Mark Paid
+                      {t.markPaidCash}
                     </Button>
                   ) : null}
 
@@ -215,7 +230,7 @@ export function OrdersManager({
                       variant="outline"
                       onClick={() => void refundOrder(order)}
                     >
-                      Refund
+                      {t.refundOrder}
                     </Button>
                   ) : null}
 
@@ -227,7 +242,7 @@ export function OrdersManager({
                       className="text-destructive"
                       onClick={() => void updateOrderStatus(order, "cancelled")}
                     >
-                      Cancel
+                      {t.cancelOrder}
                     </Button>
                   ) : null}
 

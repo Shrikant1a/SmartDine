@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { NotificationLog, Review } from "@/types/database";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 type ReviewRow = Review & { order_number: string };
@@ -22,6 +23,7 @@ export function FeedbackInboxManager({
   isOwner: boolean;
   whatsappConfigured: boolean;
 }) {
+  const { t } = useAdminLanguage();
   const [reviews, setReviews] = useState<ReviewRow[]>(initialReviews);
   const [sendingSummary, setSendingSummary] = useState(false);
 
@@ -77,12 +79,11 @@ export function FeedbackInboxManager({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            Customer Feedback &amp; WhatsApp Logs
+            {t.feedbackTitle}
           </h1>
           <p className="text-sm text-muted-foreground">
-            Average rating: <strong>{avgRating}</strong> ({reviews.length} reviews) •{" "}
-            WhatsApp API:{" "}
-            <strong>{whatsappConfigured ? "Configured" : "Not configured (logging skipped)"}</strong>
+            {t.feedbackDesc} • Avg: <strong>{avgRating}</strong> ({reviews.length})
+            {whatsappConfigured ? " • WhatsApp Active" : ""}
           </p>
         </div>
 

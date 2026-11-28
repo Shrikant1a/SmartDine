@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import type { Restaurant } from "@/types/database";
 import { toast } from "sonner";
 
@@ -15,6 +16,7 @@ export function SettingsManager({
 }: {
   restaurant: Restaurant;
 }) {
+  const { t } = useAdminLanguage();
   const [name, setName] = useState(restaurant.name);
   const [description, setDescription] = useState(restaurant.description ?? "");
   const [address, setAddress] = useState(restaurant.address ?? "");
@@ -79,10 +81,8 @@ export function SettingsManager({
   return (
     <form onSubmit={handleSave} className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Restaurant Settings</h1>
-        <p className="text-sm text-muted-foreground">
-          Configure restaurant branding, taxes, guest Wi-Fi, WhatsApp recipients, and Google Review URL.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t.settingsTitle}</h1>
+        <p className="text-sm text-muted-foreground">{t.settingsDesc}</p>
       </div>
 
       <Card>
@@ -237,7 +237,7 @@ export function SettingsManager({
         ) : (
           <Save className="mr-2 h-4 w-4" />
         )}
-        Save Settings
+        {t.saveSettings}
       </Button>
     </form>
   );

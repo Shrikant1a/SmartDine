@@ -7,6 +7,10 @@ import {
   type Language,
   type CustomerTranslations,
 } from "@/lib/i18n/customer";
+import {
+  ADMIN_TRANSLATIONS,
+  type AdminTranslations,
+} from "@/lib/i18n/admin";
 
 interface LanguageState {
   lang: Language;
@@ -60,6 +64,22 @@ export function useLanguage() {
 
   const t: CustomerTranslations =
     CUSTOMER_TRANSLATIONS[lang] ?? CUSTOMER_TRANSLATIONS.en;
+
+  return {
+    lang,
+    setLang,
+    toggleLang,
+    t,
+  };
+}
+
+export function useAdminLanguage() {
+  const lang = useLanguageStore((s) => s.lang);
+  const setLang = useLanguageStore((s) => s.setLang);
+  const toggleLang = useLanguageStore((s) => s.toggleLang);
+
+  const t: AdminTranslations =
+    ADMIN_TRANSLATIONS[lang] ?? ADMIN_TRANSLATIONS.en;
 
   return {
     lang,

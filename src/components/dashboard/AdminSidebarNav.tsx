@@ -16,21 +16,8 @@ import {
   Utensils,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import type { StaffRole } from "@/constants/roles";
-
-const NAV_ITEMS = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard, ownerOnly: false },
-  { href: "/admin/orders", label: "Orders", icon: ClipboardList, ownerOnly: false },
-  { href: "/admin/kitchen", label: "Kitchen Display", icon: ChefHat, ownerOnly: false },
-  { href: "/admin/waiter", label: "Waiter Portal", icon: BellRing, ownerOnly: false },
-  { href: "/admin/menu", label: "Menu Items", icon: Utensils, ownerOnly: false },
-  { href: "/admin/categories", label: "Categories", icon: FolderTree, ownerOnly: false },
-  { href: "/admin/tables", label: "Tables & QR", icon: QrCode, ownerOnly: false },
-  { href: "/admin/staff", label: "Staff", icon: Users, ownerOnly: false },
-  { href: "/admin/reports", label: "Reports", icon: BarChart3, ownerOnly: false },
-  { href: "/admin/feedback", label: "Feedback", icon: MessageSquareHeart, ownerOnly: false },
-  { href: "/admin/settings", label: "Settings", icon: Settings, ownerOnly: true },
-] as const;
 
 export function AdminSidebarNav({
   role,
@@ -40,7 +27,23 @@ export function AdminSidebarNav({
   orientation?: "vertical" | "horizontal";
 }) {
   const pathname = usePathname();
-  const visibleItems = NAV_ITEMS.filter(
+  const { t } = useAdminLanguage();
+
+  const navItems = [
+    { href: "/admin", label: t.overview, icon: LayoutDashboard, ownerOnly: false },
+    { href: "/admin/orders", label: t.orders, icon: ClipboardList, ownerOnly: false },
+    { href: "/admin/kitchen", label: t.kitchenDisplay, icon: ChefHat, ownerOnly: false },
+    { href: "/admin/waiter", label: t.waiterPortal, icon: BellRing, ownerOnly: false },
+    { href: "/admin/menu", label: t.menuItems, icon: Utensils, ownerOnly: false },
+    { href: "/admin/categories", label: t.categories, icon: FolderTree, ownerOnly: false },
+    { href: "/admin/tables", label: t.tablesQr, icon: QrCode, ownerOnly: false },
+    { href: "/admin/staff", label: t.staff, icon: Users, ownerOnly: false },
+    { href: "/admin/reports", label: t.reports, icon: BarChart3, ownerOnly: false },
+    { href: "/admin/feedback", label: t.feedback, icon: MessageSquareHeart, ownerOnly: false },
+    { href: "/admin/settings", label: t.settings, icon: Settings, ownerOnly: true },
+  ];
+
+  const visibleItems = navItems.filter(
     (item) => !item.ownerOnly || role === "owner",
   );
 

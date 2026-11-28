@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LogOut, Loader2 } from "lucide-react";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 export function StaffSignOutButton() {
   const router = useRouter();
+  const { t } = useAdminLanguage();
   const [loading, setLoading] = useState(false);
 
   async function handleSignOut() {
@@ -37,7 +39,7 @@ export function StaffSignOutButton() {
       ) : (
         <LogOut className="h-4 w-4" />
       )}
-      Sign out
+      {t.signOut}
     </button>
   );
 }

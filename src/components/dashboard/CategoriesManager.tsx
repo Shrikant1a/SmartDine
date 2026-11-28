@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Category } from "@/types/database";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 export function CategoriesManager({
@@ -17,6 +18,7 @@ export function CategoriesManager({
   initialCategories: Category[];
 }) {
   const router = useRouter();
+  const { t } = useAdminLanguage();
   const [categories, setCategories] = useState<Category[]>(initialCategories);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -86,10 +88,8 @@ export function CategoriesManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Categories</h1>
-        <p className="text-sm text-muted-foreground">
-          Organize menu sections and control display sort order.
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t.categoriesTitle}</h1>
+        <p className="text-sm text-muted-foreground">{t.categoriesDesc}</p>
       </div>
 
       <Card>

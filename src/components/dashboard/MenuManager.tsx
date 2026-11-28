@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { VegIndicator } from "@/components/customer/VegIndicator";
 import { formatINR } from "@/services/pricing";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import type { Category } from "@/types/database";
 import type { MenuItemWithOptions } from "@/services/customer-menu";
 import { toast } from "sonner";
@@ -41,6 +42,7 @@ export function MenuManager({
   initialItems: MenuItemWithOptions[];
 }) {
   const router = useRouter();
+  const { t } = useAdminLanguage();
   const [items, setItems] = useState<MenuItemWithOptions[]>(initialItems);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -230,14 +232,12 @@ export function MenuManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Menu Management</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage dishes, prices, GST, variants, add-ons, and live Sold Out toggles.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">{t.menuTitle}</h1>
+          <p className="text-sm text-muted-foreground">{t.menuDesc}</p>
         </div>
         <Button type="button" onClick={openNew} disabled={categories.length === 0}>
           <Plus className="mr-2 h-4 w-4" />
-          Add Menu Item
+          {t.addNewItem}
         </Button>
       </div>
 

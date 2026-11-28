@@ -23,6 +23,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import type { RestaurantTable } from "@/types/database";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 type TableRow = Omit<RestaurantTable, "qr_token_hash">;
@@ -42,6 +43,7 @@ export function TablesQrManager({
   initialTables: TableRow[];
   siteUrl: string;
 }) {
+  const { t } = useAdminLanguage();
   const [tables, setTables] = useState<TableRow[]>(initialTables);
   const [tableNumber, setTableNumber] = useState("");
   const [label, setLabel] = useState("");
@@ -172,10 +174,8 @@ export function TablesQrManager({
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Tables &amp; QR Codes</h1>
-          <p className="text-sm text-muted-foreground">
-            Manage dining tables, generate cryptographic QR stands, download PNG/SVG, and print A4 sheets.
-          </p>
+          <h1 className="text-2xl font-bold tracking-tight">{t.tablesTitle}</h1>
+          <p className="text-sm text-muted-foreground">{t.tablesDesc}</p>
         </div>
         {Object.keys(qrHistory).length > 0 ? (
           <Button type="button" variant="outline" onClick={printA4Sheet}>

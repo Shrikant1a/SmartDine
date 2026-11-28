@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RoleBadge } from "@/components/shared/RoleBadge";
 import { STAFF_ROLES, type StaffRole } from "@/constants/roles";
 import type { AuditLog, StaffMember } from "@/types/database";
+import { useAdminLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 export function StaffManager({
@@ -23,6 +24,7 @@ export function StaffManager({
   isOwner: boolean;
   currentStaffId: string;
 }) {
+  const { t } = useAdminLanguage();
   const [staff, setStaff] = useState<StaffMember[]>(initialStaff);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -77,12 +79,8 @@ export function StaffManager({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Staff Management</h1>
-        <p className="text-sm text-muted-foreground">
-          {isOwner
-            ? "Create staff accounts, assign roles, activate/deactivate access, and inspect activity logs."
-            : "View restaurant staff directory. Only the Owner can add or modify staff accounts."}
-        </p>
+        <h1 className="text-2xl font-bold tracking-tight">{t.staffTitle}</h1>
+        <p className="text-sm text-muted-foreground">{t.staffDesc}</p>
       </div>
 
       {isOwner ? (
