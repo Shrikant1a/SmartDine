@@ -154,7 +154,9 @@ export function CustomerMenuView({
                 {catalog.restaurant.name}
               </h1>
               <Badge className="bg-amber-600 text-white hover:bg-amber-600">
-                {t.table} {table.table_number}
+                {table.table_number.toLowerCase().startsWith(t.table.toLowerCase())
+                  ? table.table_number
+                  : `${t.table} ${table.table_number}`}
               </Badge>
               {!catalog.restaurant.is_open ? (
                 <Badge variant="destructive">{t.kitchenClosed}</Badge>

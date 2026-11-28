@@ -1,6 +1,6 @@
 "use client";
 
-import { Volume2, VolumeX } from "lucide-react";
+import { Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useWelcomeVoiceNote } from "@/hooks/useWelcomeVoiceNote";
 import { CUSTOMER_TRANSLATIONS, type Language } from "@/lib/i18n/customer";
@@ -46,8 +46,8 @@ export function WelcomeVoiceButton({ lang }: WelcomeVoiceButtonProps) {
         </>
       ) : (
         <>
-          <VolumeX className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-          <span>🎙️ {lang === "mr" ? "आवाज" : "Voice"}</span>
+          <Volume2 className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+          <span>🎙️ {lang === "mr" ? "धमाल आवाज" : "Dhamal Voice"}</span>
         </>
       )}
     </Button>
