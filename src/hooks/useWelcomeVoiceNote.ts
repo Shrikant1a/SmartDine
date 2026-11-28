@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const AUDIO_SRC = "/audio/welcome-dhamaalwadi.mp3";
-const FALLBACK_TEXT = "अरे व्वा! वेलकम टू धमालवाडी! अहो काय राव, धमालवाडी मध्ये आपलं अगदी मनापासून स्वागत आहे! या, मेनू बघा आणि पोटभर खा!";
+const FALLBACK_TEXT = "अरे व्वा! व्हेरी व्हेरी गुड! वेलकम टू धमालवाडी! काय मग राव, धमालवाडी मध्ये आपलं अगदी मनापासून स्वागत आहे!";
 
 let globalAudio: HTMLAudioElement | null = null;
 
@@ -13,7 +13,6 @@ export function useWelcomeVoiceNote() {
   const [hasPlayed, setHasPlayed] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
-  // Initialize audio element and attach eager global unlock listeners
   useEffect(() => {
     if (typeof window === "undefined") return;
 
@@ -42,8 +41,7 @@ export function useWelcomeVoiceNote() {
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("error", onError);
 
-    // Eager global unlock: On mobile browsers, the very first touch/gesture anywhere
-    // on the screen should immediately play the welcome greeting without waiting
+    // Eager global unlock on first interaction as a safety net
     const handleGlobalInteraction = () => {
       if (!audioRef.current || hasPlayed) return;
       audioRef.current.play().then(() => {
@@ -51,13 +49,13 @@ export function useWelcomeVoiceNote() {
         setIsBlocked(false);
         setHasPlayed(true);
       }).catch(() => {
-        // Ignored if user hasn't interacted or if already playing
+        // Ignored
       });
     };
 
-    window.addEventListener("pointerdown", handleGlobalInteraction, { capture: true });
-    window.addEventListener("touchstart", handleGlobalInteraction, { capture: true });
-    window.addEventListener("click", handleGlobalInteraction, { capture: true });
+    window.addEventListener("pointerdown", handleGlobalInteraction, { capture: true, once: true });
+    window.addEventListener("touchstart", handleGlobalInteraction, { capture: true, once: true });
+    window.addEventListener("scroll", handleGlobalInteraction, { capture: true, once: true });
 
     return () => {
       audio.removeEventListener("play", onPlay);
@@ -65,7 +63,7 @@ export function useWelcomeVoiceNote() {
       audio.removeEventListener("error", onError);
       window.removeEventListener("pointerdown", handleGlobalInteraction, { capture: true });
       window.removeEventListener("touchstart", handleGlobalInteraction, { capture: true });
-      window.removeEventListener("click", handleGlobalInteraction, { capture: true });
+      window.removeEventListener("scroll", handleGlobalInteraction, { capture: true });
     };
   }, [hasPlayed]);
 
