@@ -19,6 +19,7 @@ import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 import { FoodDetailDialog } from "@/components/customer/FoodDetailDialog";
 import { CustomerBottomNav, type CustomerTab } from "@/components/customer/CustomerBottomNav";
 import { CustomerMenuSplash } from "@/components/customer/CustomerMenuSplash";
+import { WelcomeVoiceButton } from "@/components/customer/WelcomeVoiceButton";
 import { CartTabView } from "@/components/customer/tabs/CartTabView";
 import { TrackTabView } from "@/components/customer/tabs/TrackTabView";
 import { BillTabView } from "@/components/customer/tabs/BillTabView";
@@ -187,6 +188,7 @@ export function CustomerMenuView({
 
             <CallWaiterButton tableNumber={table.table_number} />
             <WifiDialogButton />
+            <WelcomeVoiceButton lang={lang} />
           </div>
         </CardContent>
       </Card>

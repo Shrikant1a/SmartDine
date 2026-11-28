@@ -71,6 +71,11 @@ export interface CustomerTranslations {
   welcomeToTable: string;
   tapToEnter: string;
   digitalMenu: string;
+  welcomeVoiceTitle: string;
+  welcomeVoiceDesc: string;
+  tapToListenVoice: string;
+  playingAshokSarafVoice: string;
+  listenAshokSarafVoice: string;
 }
 
 export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
@@ -145,6 +150,11 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     welcomeToTable: "Welcome to Table",
     tapToEnter: "Tap anywhere to view menu",
     digitalMenu: "Digital Menu",
+    welcomeVoiceTitle: "Welcome to Dhamalwadi!",
+    welcomeVoiceDesc: "Ashok Saraf Style Voice Greeting",
+    tapToListenVoice: "Tap to listen Ashok Saraf greeting",
+    playingAshokSarafVoice: "Playing Dhamalwadi greeting...",
+    listenAshokSarafVoice: "Dhamalwadi Voice",
   },
   mr: {
     menu: "मेनू",
@@ -217,5 +227,10 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     welcomeToTable: "टेबलवर आपले स्वागत आहे",
     tapToEnter: "मेनू पाहण्यासाठी कुठेही टॅप करा",
     digitalMenu: "डिजिटल मेनू",
+    welcomeVoiceTitle: "Welcome to Dhamalwadi!",
+    welcomeVoiceDesc: "अशोक सराफ यांच्या आवाजात स्वागत",
+    tapToListenVoice: "अशोक सराफ आवाज ऐकण्यासाठी स्पर्श करा",
+    playingAshokSarafVoice: "धमालवाडी स्वागत संदेश सुरू आहे...",
+    listenAshokSarafVoice: "धमालवाडी आवाज",
   },
 };
