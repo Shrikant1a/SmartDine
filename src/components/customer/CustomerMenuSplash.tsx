@@ -30,51 +30,42 @@ export function CustomerMenuSplash({
     ? tableNumber
     : `${t.table} ${tableNumber}`;
 
-  // Attempt immediate voice greeting playback upon QR scan / splash mount
+  // Entrance animation
   useEffect(() => {
-    // Try immediate playback on load
-    void play(false);
-  }, [play]);
-
-  useEffect(() => {
-    // Start entrance animation
     const enterTimer = setTimeout(() => {
       setPhase("active");
     }, 40);
+    return () => clearTimeout(enterTimer);
+  }, []);
 
-    // Auto transition after greeting / reveal (~3.2s)
-    const exitTimer = setTimeout(() => {
-      setPhase("exit");
-    }, 3200);
+  // Attempt immediate voice greeting playback upon QR scan / splash mount
+  useEffect(() => {
+    void play(false);
+  }, [play]);
 
-    // Trigger onFinished after smooth fade-out (~500ms)
-    const finishTimer = setTimeout(() => {
-      onFinished();
-    }, 3700);
+  // If autoplay succeeds without user gesture, smoothly open the menu after a brief preview
+  useEffect(() => {
+    if (isPlaying) {
+      const autoOpenTimer = setTimeout(() => {
+        setPhase("exit");
+        setTimeout(onFinished, 400);
+      }, 2400);
+      return () => clearTimeout(autoOpenTimer);
+    }
+  }, [isPlaying, onFinished]);
 
-    return () => {
-      clearTimeout(enterTimer);
-      clearTimeout(exitTimer);
-      clearTimeout(finishTimer);
-    };
-  }, [onFinished]);
-
-  function handleUserEnter() {
-    // Touching or tapping anywhere unlocks audio instantly and enters
+  // Handle user tap to open menu and immediately play voice greeting
+  function handleOpenMenu() {
+    // Calling play(true) inside a direct touch/click handler is guaranteed
+    // to succeed on iOS Safari and Android Chrome
     void play(true);
     setPhase("exit");
-    setTimeout(onFinished, 300);
-  }
-
-  function handleSkip(e: React.MouseEvent) {
-    e.stopPropagation();
-    setPhase("exit");
-    setTimeout(onFinished, 300);
+    setTimeout(onFinished, 400);
   }
 
   return (
     <div
-      onClick={handleUserEnter}
+      onClick={handleOpenMenu}
       className={`fixed inset-0 z-50 flex cursor-pointer select-none flex-col items-center justify-center bg-background/95 backdrop-blur-xl transition-all duration-500 ease-in-out ${
         phase === "exit"
           ? "opacity-0 scale-105 pointer-events-none"
@@ -93,7 +84,7 @@ export function CustomerMenuSplash({
       {/* Ambient background glow */}
       <div className="absolute h-80 w-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none animate-pulse" />
 
-      <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-sm">
+      <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-sm w-full">
         {/* Animated Brand Logo */}
         <div
           className={`relative mb-4 transition-all duration-700 ease-out ${
@@ -147,73 +138,63 @@ export function CustomerMenuSplash({
 
         {/* Ashok Saraf "Welcome to Dhamalwadi" Voice Card */}
         <div
-          className={`mt-6 w-full transition-all duration-700 delay-150 ease-out ${
+          className={`mt-5 w-full transition-all duration-700 delay-150 ease-out ${
             phase === "enter"
               ? "opacity-0 scale-90"
               : "opacity-100 scale-100"
           }`}
         >
-          <div
-            className={`group relative flex items-center justify-center gap-3 rounded-2xl border px-4 py-3 shadow-md transition-all ${
-              isPlaying
-                ? "border-amber-500/60 bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-amber-500/15 shadow-amber-500/20"
-                : "border-amber-500/30 bg-card/70 hover:border-amber-500/60 hover:bg-amber-500/5"
-            }`}
-          >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 text-white shadow-sm">
-              <Volume2 className="h-4 w-4 animate-pulse" />
+          <div className="relative flex items-center justify-center gap-3 rounded-2xl border border-amber-500/40 bg-card/80 p-3.5 shadow-md">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 text-white shadow-md">
+              <Volume2 className="h-5 w-5 animate-pulse" />
             </div>
 
             <div className="text-left">
               <p className="text-xs font-bold text-foreground flex items-center gap-1.5">
                 <span>&ldquo;Welcome to Dhamalwadi!&rdquo;</span>
-                <span className="flex items-center gap-0.5 ml-1">
-                  <span className="h-1.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <span className="h-2.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <span className="h-1.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "300ms" }} />
-                </span>
+                {isPlaying && (
+                  <span className="flex items-center gap-0.5 ml-1">
+                    <span className="h-1.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "0ms" }} />
+                    <span className="h-2.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "150ms" }} />
+                    <span className="h-1.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "300ms" }} />
+                  </span>
+                )}
               </p>
               <p className="text-[11px] text-muted-foreground">
-                {lang === "mr" ? "अशोक सराफ आवाज • धमाल स्वागत" : "Ashok Saraf Style Voice Greeting"}
+                {lang === "mr" ? "अशोक सराफ यांच्या आवाजात स्वागत" : "Ashok Saraf Style Greeting"}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Animated Loading Bar & Status */}
+        {/* Primary Action Button: Opens Menu + Plays Audio Instantly */}
         <div
-          className={`mt-6 w-full space-y-2 transition-all duration-700 delay-200 ease-out ${
+          className={`mt-6 w-full space-y-2.5 transition-all duration-700 delay-200 ease-out ${
             phase === "enter"
               ? "opacity-0 translate-y-4"
               : "opacity-100 translate-y-0"
           }`}
         >
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted/60">
-            <div
-              className={`h-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 transition-all duration-3000 ease-out ${
-                phase === "enter" ? "w-0" : "w-full"
-              }`}
-            />
-          </div>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              handleOpenMenu();
+            }}
+            className="w-full flex items-center justify-center gap-2.5 rounded-2xl bg-gradient-to-r from-amber-600 via-orange-500 to-amber-600 px-5 py-3.5 text-white font-bold text-sm shadow-xl shadow-amber-500/25 transition-transform active:scale-95 hover:opacity-95"
+          >
+            <UtensilsCrossed className="h-4 w-4" />
+            <span>
+              {lang === "mr" ? "मेन्यू उघडा (Open Menu)" : "Open Menu"}
+            </span>
+          </button>
 
-          <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-            <span className="animate-pulse">{t.openingMenu}</span>
-            <button
-              type="button"
-              onClick={handleSkip}
-              className="font-semibold text-amber-600 hover:text-amber-500 dark:text-amber-400 hover:underline"
-            >
-              Skip &rarr;
-            </button>
-          </div>
+          <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 animate-pulse">
+            {lang === "mr"
+              ? "👆 मेन्यू उघडण्यासाठी आणि आवाज ऐकण्यासाठी स्पर्श करा"
+              : "👆 Tap to open menu & hear welcome"}
+          </p>
         </div>
-
-        {/* Touch / Tap Prompt */}
-        <p className="mt-4 text-[11px] font-medium text-amber-600 dark:text-amber-400 animate-pulse">
-          {lang === "mr"
-            ? "👆 मेन्यू पाहण्यासाठी कुठेही स्पर्श करा"
-            : "👆 Tap anywhere to enter menu"}
-        </p>
       </div>
     </div>
   );
