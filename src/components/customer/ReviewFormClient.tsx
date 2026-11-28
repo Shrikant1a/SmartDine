@@ -8,6 +8,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { Review } from "@/types/database";
 import { toast } from "sonner";
 
@@ -24,6 +26,7 @@ export function ReviewFormClient({
   googleReviewUrl: string | null;
   existingReview: Review | null;
 }) {
+  const { lang, t } = useLanguage();
   const [rating, setRating] = useState<number>(existingReview?.rating ?? 5);
   const [comment, setComment] = useState<string>(existingReview?.comment ?? "");
   const [submitted, setSubmitted] = useState<Review | null>(
@@ -113,19 +116,20 @@ export function ReviewFormClient({
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>Rate Your Meal</CardTitle>
-          <Badge variant="outline">
-            {orderNumber} • Table {tableNumber}
-          </Badge>
+          <CardTitle>{t.reviewTitle}</CardTitle>
+          <div className="flex items-center gap-2">
+            <LanguageSwitcher variant="compact" />
+            <Badge variant="outline">
+              {orderNumber} • {tableNumber.toLowerCase().startsWith(t.table.toLowerCase()) ? tableNumber : `${t.table} ${tableNumber}`}
+            </Badge>
+          </div>
         </div>
-        <CardDescription>
-          Tell us how your food and table service were today.
-        </CardDescription>
+        <CardDescription>{t.reviewDesc}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label>Your Rating (1 to 5 Stars)</Label>
+            <Label>{lang === "mr" ? "तुमचे रेटिंग (१ ते ५ स्टार)" : "Your Rating (1 to 5 Stars)"}</Label>
             <div className="flex gap-2">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -148,12 +152,12 @@ export function ReviewFormClient({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="revComment">Comments (Optional)</Label>
+            <Label htmlFor="revComment">{t.yourFeedback}</Label>
             <Textarea
               id="revComment"
               rows={3}
               maxLength={600}
-              placeholder="What did you enjoy or what can we improve?"
+              placeholder={t.feedbackPlaceholder}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
@@ -169,7 +173,7 @@ export function ReviewFormClient({
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-amber-700 hover:underline"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Open Google Review Page
+                {t.rateOnGoogle}
               </a>
             ) : (
               <span />
@@ -183,7 +187,7 @@ export function ReviewFormClient({
               {submitting ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : null}
-              Submit Review
+              {t.submitReview}
             </Button>
           </div>
         </form>

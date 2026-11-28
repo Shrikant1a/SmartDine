@@ -18,14 +18,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 import { RazorpayRetryButton } from "@/components/customer/RazorpayCheckoutButton";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { Order, OrderItem } from "@/types/database";
-
-const STATUS_STEPS = [
-  { key: "new", label: "Order Received", timeField: "created_at" },
-  { key: "preparing", label: "Preparing", timeField: "accepted_at" },
-  { key: "ready", label: "Ready", timeField: "ready_at" },
-  { key: "served", label: "Served", timeField: "served_at" },
-] as const;
 
 function formatStepTime(iso: string | null): string | null {
   if (!iso) return null;
@@ -44,6 +39,7 @@ export function OrderTrackerClient({
   items: OrderItem[];
   tableNumber: string;
 }) {
+  const { lang, t } = useLanguage();
   const [order, setOrder] = useState<Order>(initialOrder);
   const [connectionState, setConnectionState] = useState<"live" | "polling">(
     "polling",
@@ -133,6 +129,13 @@ export function OrderTrackerClient({
     };
   }, [initialOrder.id, order.status, fetchLatestOrder]);
 
+  const STATUS_STEPS = [
+    { key: "new", label: lang === "mr" ? "ऑर्डर स्वीकारली" : "Order Received", timeField: "created_at" },
+    { key: "preparing", label: lang === "mr" ? "तयार होत आहे" : "Preparing", timeField: "accepted_at" },
+    { key: "ready", label: lang === "mr" ? "तयार आहे" : "Ready", timeField: "ready_at" },
+    { key: "served", label: lang === "mr" ? "दिली गेली" : "Served", timeField: "served_at" },
+  ] as const;
+
   const currentIdx = STATUS_STEPS.findIndex((s) => s.key === order.status);
 
   return (
@@ -143,10 +146,13 @@ export function OrderTrackerClient({
             <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-emerald-600" />
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-bold">Order {order.order_number}</h1>
+                <h1 className="text-lg font-bold">{t.orderNumber} {order.order_number}</h1>
                 <Badge className="bg-amber-600 text-white hover:bg-amber-600">
-                  Table {tableNumber}
+                  {tableNumber.toLowerCase().startsWith(t.table.toLowerCase())
+                    ? tableNumber
+                    : `${t.table} ${tableNumber}`}
                 </Badge>
+                <LanguageSwitcher variant="compact" />
               </div>
               <p className="text-sm text-muted-foreground">
                 {order.status === "served"

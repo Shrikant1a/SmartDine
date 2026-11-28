@@ -76,6 +76,35 @@ export interface CustomerTranslations {
   tapToListenVoice: string;
   playingAshokSarafVoice: string;
   listenAshokSarafVoice: string;
+  selectVariant: string;
+  optionalAddons: string;
+  chefsPick: string;
+  addToOrder: string;
+  updateItem: string;
+  unavailable: string;
+  total: string;
+  checkoutTitle: string;
+  paymentMethod: string;
+  payAtCounterCash: string;
+  payOnlineUpi: string;
+  yourDetails: string;
+  name: string;
+  namePlaceholder: string;
+  phone: string;
+  phonePlaceholder: string;
+  whatsappBillUpdates: string;
+  placingOrder: string;
+  confirmOrder: string;
+  orderStatus: string;
+  orderReceived: string;
+  orderTrackerDesc: string;
+  reviewTitle: string;
+  reviewDesc: string;
+  yourFeedback: string;
+  feedbackPlaceholder: string;
+  submitReview: string;
+  reviewSubmitted: string;
+  rateOnGoogle: string;
 }
 
 export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
@@ -155,6 +184,35 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     tapToListenVoice: "Tap to listen Ashok Saraf greeting",
     playingAshokSarafVoice: "Playing Dhamalwadi greeting...",
     listenAshokSarafVoice: "Dhamalwadi Voice",
+    selectVariant: "Select Size / Variant",
+    optionalAddons: "Optional Add-ons",
+    chefsPick: "Chef's Pick",
+    addToOrder: "Add to Order",
+    updateItem: "Update Item",
+    unavailable: "Unavailable",
+    total: "Total",
+    checkoutTitle: "Checkout & Place Order",
+    paymentMethod: "Payment Method",
+    payAtCounterCash: "Cash / Pay at Counter",
+    payOnlineUpi: "Online Payment (UPI, Cards)",
+    yourDetails: "Your Details",
+    name: "Your Name",
+    namePlaceholder: "Enter your name",
+    phone: "Phone Number",
+    phonePlaceholder: "10-digit mobile number",
+    whatsappBillUpdates: "Send bill & updates on WhatsApp",
+    placingOrder: "Placing Order...",
+    confirmOrder: "Confirm & Place Order",
+    orderStatus: "Order Status",
+    orderReceived: "Order Received",
+    orderTrackerDesc: "Live tracking for your table order",
+    reviewTitle: "Rate Your Dining Experience",
+    reviewDesc: "How was the food and service today?",
+    yourFeedback: "Your Feedback (Optional)",
+    feedbackPlaceholder: "Tell us what you loved or how we can improve...",
+    submitReview: "Submit Review",
+    reviewSubmitted: "Thank You for Your Feedback!",
+    rateOnGoogle: "Rate us on Google",
   },
   mr: {
     menu: "मेनू",
@@ -232,5 +290,34 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     tapToListenVoice: "अशोक सराफ आवाज ऐकण्यासाठी स्पर्श करा",
     playingAshokSarafVoice: "धमालवाडी स्वागत संदेश सुरू आहे...",
     listenAshokSarafVoice: "धमालवाडी आवाज",
+    selectVariant: "आकार किंवा प्रकार निवडा",
+    optionalAddons: "पर्यायी ॲड-ऑन्स",
+    chefsPick: "शेफची पसंती",
+    addToOrder: "ऑर्डरमध्ये जोडा",
+    updateItem: "बदल सेव्ह करा",
+    unavailable: "उपलब्ध नाही",
+    total: "एकूण",
+    checkoutTitle: "ऑर्डर पूर्ण करा आणि पाठवा",
+    paymentMethod: "पेमेंट पद्धत",
+    payAtCounterCash: "टेबलवर रोख / काउंटरवर पैसे द्या",
+    payOnlineUpi: "ऑनलाइन पेमेंट (UPI, QR, कार्ड्स)",
+    yourDetails: "तुमची माहिती",
+    name: "तुमचे नाव",
+    namePlaceholder: "नाव टाका",
+    phone: "मोबाईल नंबर",
+    phonePlaceholder: "१० अंकी मोबाईल नंबर",
+    whatsappBillUpdates: "व्हॉट्सॲपवर बिल व थेट अपडेट्स पाठवा",
+    placingOrder: "ऑर्डर नोंदवत आहे...",
+    confirmOrder: "ऑर्डर निश्चित करा",
+    orderStatus: "ऑर्डरची स्थिती",
+    orderReceived: "ऑर्डर स्वीकारली",
+    orderTrackerDesc: "तुमच्या टेबल ऑर्डरचे थेट अपडेट",
+    reviewTitle: "तुमचा अनुभव कसा वाटला?",
+    reviewDesc: "आजचे जेवण आणि सेवा कशी वाटली?",
+    yourFeedback: "तुमचा अभिप्राय (पर्यायी)",
+    feedbackPlaceholder: "तुम्हाला काय आवडले किंवा काय सुधारणा हवी आहे ते सांगा...",
+    submitReview: "अभिप्राय सबमिट करा",
+    reviewSubmitted: "अभिप्रायाबद्दल मनापासून धन्यवाद!",
+    rateOnGoogle: "आम्हाला गुगलवर ५ स्टार द्या",
   },
 };

@@ -23,6 +23,8 @@ import { EmptyState } from "@/components/shared/EmptyState";
 import { useCartStore } from "@/hooks/useCartStore";
 import { launchRazorpayForOrder } from "@/components/customer/RazorpayCheckoutButton";
 import { calculateOrderPricing, formatINR } from "@/services/pricing";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { PaymentMode } from "@/constants/roles";
 import { toast } from "sonner";
 
@@ -36,6 +38,7 @@ export function CheckoutClientView({
   razorpayEnabled,
 }: CheckoutClientViewProps) {
   const router = useRouter();
+  const { lang, t } = useLanguage();
   const items = useCartStore((s) => s.items);
   const menuPath = useCartStore((s) => s.menuPath);
   const clearCart = useCartStore((s) => s.clearCart);
@@ -156,11 +159,16 @@ export function CheckoutClientView({
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <h1 className="text-xl font-bold tracking-tight">Checkout</h1>
+          <h1 className="text-xl font-bold tracking-tight">{t.checkoutTitle}</h1>
         </div>
-        <Badge className="bg-amber-600 text-white hover:bg-amber-600">
-          Locked to Table {tableNumber}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher variant="compact" />
+          <Badge className="bg-amber-600 text-white hover:bg-amber-600">
+            {tableNumber.toLowerCase().startsWith(t.table.toLowerCase())
+              ? tableNumber
+              : `${t.table} ${tableNumber}`}
+          </Badge>
+        </div>
       </div>
 
       {error ? (
@@ -171,36 +179,36 @@ export function CheckoutClientView({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Guest Details (Optional)</CardTitle>
+          <CardTitle className="text-base">{t.yourDetails}</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="customerName">Your Name</Label>
+              <Label htmlFor="customerName">{t.name}</Label>
               <Input
                 id="customerName"
-                placeholder="e.g., Priya"
+                placeholder={t.namePlaceholder}
                 maxLength={80}
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="customerPhone">Mobile Number (for order updates)</Label>
+              <Label htmlFor="customerPhone">{t.phone}</Label>
               <Input
                 id="customerPhone"
                 type="tel"
-                placeholder="10-digit mobile number"
+                placeholder={t.phonePlaceholder}
                 value={customerPhone}
                 onChange={(e) => setCustomerPhone(e.target.value)}
               />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="orderNotes">Overall Order Notes</Label>
+            <Label htmlFor="orderNotes">{t.specialInstructions}</Label>
             <Textarea
               id="orderNotes"
-              placeholder="Cutlery requests, allergies, or serving sequence..."
+              placeholder={t.notePlaceholder}
               maxLength={300}
               rows={2}
               value={specialInstructions}
@@ -214,7 +222,7 @@ export function CheckoutClientView({
                 checked={whatsappConsent}
                 onChange={(e) => setWhatsappConsent(e.target.checked)}
               />
-              Send me a WhatsApp notification when my order is ready
+              {t.whatsappBillUpdates}
             </label>
           ) : null}
         </CardContent>
@@ -222,30 +230,43 @@ export function CheckoutClientView({
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Select Payment Method</CardTitle>
+          <CardTitle className="text-base">{t.paymentMethod}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-2.5">
           {[
             {
               id: "cash_table" as const,
-              title: "Cash at Table",
-              desc: "Pay in cash directly to your waiter after dining.",
+              title: lang === "mr" ? "टेबलवर रोख पैसे द्या" : "Cash at Table",
+              desc:
+                lang === "mr"
+                  ? "जेवणानंतर थेट वेटरकडे रोख रक्कम द्या."
+                  : "Pay in cash directly to your waiter after dining.",
               icon: Banknote,
               disabled: false,
             },
             {
               id: "counter" as const,
-              title: "Pay at Counter",
-              desc: "Settle via cash or UPI/card at the billing counter.",
+              title: lang === "mr" ? "काउंटरवर पैसे द्या" : "Pay at Counter",
+              desc:
+                lang === "mr"
+                  ? "बिलिंग काउंटरवर रोख, UPI किंवा कार्डने बिल भरा."
+                  : "Settle via cash or UPI/card at the billing counter.",
               icon: Store,
               disabled: false,
             },
             {
               id: "online" as const,
-              title: "Pay Online (Razorpay UPI / Cards)",
+              title:
+                lang === "mr"
+                  ? "ऑनलाइन पेमेंट (UPI / Cards)"
+                  : "Pay Online (Razorpay UPI / Cards)",
               desc: razorpayEnabled
-                ? "Instant secure online checkout."
-                : "Available once Razorpay credentials are configured (Phase 5).",
+                ? lang === "mr"
+                  ? "सुरक्षित व त्वरित ऑनलाइन चेकआउट."
+                  : "Instant secure online checkout."
+                : lang === "mr"
+                  ? "Razorpay कॉन्फिगर झाल्यानंतर उपलब्ध होईल."
+                  : "Available once Razorpay credentials are configured.",
               icon: CreditCard,
               disabled: !razorpayEnabled,
             },
@@ -297,15 +318,15 @@ export function CheckoutClientView({
             })}
             <Separator className="my-2" />
             <div className="flex justify-between text-muted-foreground">
-              <span>Subtotal</span>
+              <span>{t.subtotal}</span>
               <span>{formatINR(pricing.subtotal)}</span>
             </div>
             <div className="flex justify-between text-muted-foreground">
-              <span>GST</span>
+              <span>{t.taxGst}</span>
               <span>{formatINR(pricing.taxAmount)}</span>
             </div>
             <div className="flex justify-between pt-1 text-base font-bold">
-              <span>Total Payable</span>
+              <span>{t.grandTotal}</span>
               <span>{formatINR(pricing.totalAmount)}</span>
             </div>
           </CardContent>
@@ -314,7 +335,11 @@ export function CheckoutClientView({
 
       <div className="flex items-center gap-2 text-xs text-muted-foreground">
         <ShieldCheck className="h-4 w-4 text-emerald-600" />
-        <span>Prices, stock, and taxes are verified on the server before kitchen dispatch.</span>
+        <span>
+          {lang === "mr"
+            ? "ऑर्डर देण्यापूर्वी सर्व्हरद्वारे सुरक्षितपणे दर आणि स्टॉक तपासले जातात."
+            : "Prices, stock, and taxes are verified on the server before kitchen dispatch."}
+        </span>
       </div>
 
       <Button
@@ -326,10 +351,10 @@ export function CheckoutClientView({
         {submitting ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Submitting to Kitchen...
+            {t.placingOrder}
           </>
         ) : (
-          `Place Order • ${pricing ? formatINR(pricing.totalAmount) : ""}`
+          `${t.confirmOrder} • ${pricing ? formatINR(pricing.totalAmount) : ""}`
         )}
       </Button>
     </form>

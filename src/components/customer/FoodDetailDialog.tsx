@@ -16,6 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { VegIndicator } from "@/components/customer/VegIndicator";
 import { calculateLinePricing, formatINR } from "@/services/pricing";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { MenuItemWithOptions } from "@/services/customer-menu";
 import type { CartAddonSelection, CartEntry } from "@/hooks/useCartStore";
 
@@ -34,6 +36,7 @@ export function FoodDetailDialog({
   onOpenChange,
   onConfirm,
 }: FoodDetailDialogProps) {
+  const { t } = useLanguage();
   const defaultVariant = useMemo(() => {
     if (!item || item.variants.length === 0) return null;
     if (initialEntry?.variantId) {
@@ -135,14 +138,17 @@ export function FoodDetailDialog({
               <UtensilsCrossed className="h-10 w-10 text-muted-foreground/50" />
             )}
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 pr-6">
             <VegIndicator isVeg={item.is_veg} />
             <DialogTitle className="text-lg">{item.name}</DialogTitle>
             {item.is_recommended ? (
-              <Badge variant="secondary" className="ml-auto text-[11px]">
-                Chef&apos;s Pick
+              <Badge variant="secondary" className="text-[11px]">
+                {t.chefsPick}
               </Badge>
             ) : null}
+            <div className="ml-auto">
+              <LanguageSwitcher variant="compact" />
+            </div>
           </div>
           {item.description ? (
             <DialogDescription>{item.description}</DialogDescription>
@@ -153,7 +159,7 @@ export function FoodDetailDialog({
           {item.variants.length > 0 ? (
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Select Size / Variant
+                {t.selectVariant}
               </Label>
               <div className="grid gap-2">
                 {item.variants.map((variant) => {
@@ -172,7 +178,7 @@ export function FoodDetailDialog({
                     >
                       <span className="font-medium">
                         {variant.name}
-                        {!variant.is_available ? " (Unavailable)" : ""}
+                        {!variant.is_available ? ` (${t.unavailable})` : ""}
                       </span>
                       <span className="font-semibold">{formatINR(variant.price)}</span>
                     </button>
@@ -185,7 +191,7 @@ export function FoodDetailDialog({
           {item.addons.length > 0 ? (
             <div className="space-y-2">
               <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Optional Add-ons
+                {t.optionalAddons}
               </Label>
               <div className="grid gap-2">
                 {item.addons.map((addon) => {
@@ -226,11 +232,11 @@ export function FoodDetailDialog({
 
           <div className="space-y-2">
             <Label htmlFor="item-notes" className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Special Cooking Instructions (Optional)
+              {t.specialInstructions}
             </Label>
             <Textarea
               id="item-notes"
-              placeholder="e.g., Less spicy, no onions, extra crispy..."
+              placeholder={t.notePlaceholder}
               maxLength={200}
               rows={2}
               value={instructions}
@@ -263,7 +269,7 @@ export function FoodDetailDialog({
           </div>
 
           <Button type="button" className="flex-1 bg-amber-600 hover:bg-amber-700 text-white" onClick={handleSave}>
-            {initialEntry ? "Update Item" : "Add to Cart"} • {formatINR(pricing.lineSubtotal)}
+            {initialEntry ? t.updateItem : t.addToOrder} • {formatINR(pricing.lineSubtotal)}
           </Button>
         </DialogFooter>
       </DialogContent>

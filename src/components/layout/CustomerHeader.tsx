@@ -1,0 +1,38 @@
+"use client";
+
+import Link from "next/link";
+import { UtensilsCrossed } from "lucide-react";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { useLanguage } from "@/hooks/useLanguage";
+
+export function CustomerHeader() {
+  const { lang } = useLanguage();
+
+  return (
+    <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur shadow-xs">
+      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
+        <Link
+          href="/menu"
+          className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
+        >
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-600 text-white shadow-xs">
+            <UtensilsCrossed className="h-4 w-4" />
+          </div>
+          <div className="flex flex-col">
+            <span className="font-bold tracking-tight text-sm sm:text-base leading-tight">
+              SmartDine Bistro
+            </span>
+            <span className="text-[10px] text-muted-foreground font-medium leading-none">
+              {lang === "mr" ? "डिजिटल मेनू आणि टेबल ऑर्डर" : "Table Ordering"}
+            </span>
+          </div>
+        </Link>
+
+        {/* Global Always-Sticky Language Switcher */}
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher variant="pill" />
+        </div>
+      </div>
+    </header>
+  );
+}

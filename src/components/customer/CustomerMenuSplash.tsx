@@ -4,13 +4,15 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Sparkles, UtensilsCrossed, Volume2 } from "lucide-react";
 import { CUSTOMER_TRANSLATIONS, type Language } from "@/lib/i18n/customer";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { useWelcomeVoiceNote } from "@/hooks/useWelcomeVoiceNote";
 
 interface CustomerMenuSplashProps {
   restaurantName: string;
   logoUrl?: string | null;
   tableNumber: string;
-  lang: Language;
+  lang?: Language;
   onFinished: () => void;
 }
 
@@ -18,10 +20,12 @@ export function CustomerMenuSplash({
   restaurantName,
   logoUrl,
   tableNumber,
-  lang,
+  lang: propLang,
   onFinished,
 }: CustomerMenuSplashProps) {
-  const t = CUSTOMER_TRANSLATIONS[lang];
+  const { lang: storeLang } = useLanguage();
+  const lang = propLang ?? storeLang;
+  const t = CUSTOMER_TRANSLATIONS[lang] ?? CUSTOMER_TRANSLATIONS.en;
   const [phase, setPhase] = useState<"enter" | "active" | "exit">("enter");
   const { isPlaying, play } = useWelcomeVoiceNote();
 
@@ -83,6 +87,22 @@ export function CustomerMenuSplash({
 
       {/* Ambient background glow */}
       <div className="absolute h-80 w-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none animate-pulse" />
+
+      {/* Top Floating Controls: Quick Language Switcher & Voice on Splash */}
+      <div
+        className="absolute top-4 inset-x-4 z-20 flex items-center justify-between"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <LanguageSwitcher variant="pill" />
+        <button
+          type="button"
+          onClick={() => void play(true)}
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-background/80 backdrop-blur px-3 py-1 text-xs font-semibold text-amber-700 shadow-xs hover:bg-background dark:text-amber-300"
+        >
+          <Volume2 className="h-3.5 w-3.5 text-amber-600" />
+          <span>{t.listenAshokSarafVoice}</span>
+        </button>
+      </div>
 
       <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-sm w-full">
         {/* Animated Brand Logo - Smoothly opens on scan */}

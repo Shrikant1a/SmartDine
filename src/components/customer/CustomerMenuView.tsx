@@ -26,7 +26,7 @@ import { BillTabView } from "@/components/customer/tabs/BillTabView";
 import { ServiceTabView } from "@/components/customer/tabs/ServiceTabView";
 import { useCartStore } from "@/hooks/useCartStore";
 import { formatINR } from "@/services/pricing";
-import { CUSTOMER_TRANSLATIONS, type Language } from "@/lib/i18n/customer";
+import { useLanguage } from "@/hooks/useLanguage";
 import type {
   CustomerMenuCatalog,
   MenuItemWithOptions,
@@ -47,35 +47,19 @@ export function CustomerMenuView({
 }: CustomerMenuViewProps) {
   const [splashFinished, setSplashFinished] = useState(false);
   const [activeTab, setActiveTab] = useState<CustomerTab>("menu");
-  const [lang, setLang] = useState<Language>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("smartdine-lang");
-      if (saved === "en" || saved === "mr") {
-        return saved;
-      }
-    }
-    return "en";
-  });
+  const { lang, toggleLang, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [vegOnly, setVegOnly] = useState(false);
   const [activeItem, setActiveItem] = useState<MenuItemWithOptions | null>(null);
   const [sessionReady, setSessionReady] = useState(true);
 
-  const t = CUSTOMER_TRANSLATIONS[lang];
-
   // Atomic selectors from Zustand store
   const setTableContext = useCartStore((s) => s.setTableContext);
   const addItem = useCartStore((s) => s.addItem);
 
   function toggleLanguage() {
-    setLang((prev) => {
-      const next: Language = prev === "en" ? "mr" : "en";
-      if (typeof window !== "undefined") {
-        localStorage.setItem("smartdine-lang", next);
-      }
-      return next;
-    });
+    toggleLang();
   }
 
   // Set table context and ensure session cookie in the background

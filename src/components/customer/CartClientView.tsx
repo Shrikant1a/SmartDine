@@ -19,6 +19,8 @@ import { VegIndicator } from "@/components/customer/VegIndicator";
 import { FoodDetailDialog } from "@/components/customer/FoodDetailDialog";
 import { useCartStore, type CartEntry } from "@/hooks/useCartStore";
 import { calculateOrderPricing, formatINR } from "@/services/pricing";
+import { useLanguage } from "@/hooks/useLanguage";
+import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { MenuItemWithOptions } from "@/services/customer-menu";
 import { toast } from "sonner";
 
@@ -28,6 +30,7 @@ interface CartClientViewProps {
 }
 
 export function CartClientView({ tableNumber, menuItems }: CartClientViewProps) {
+  const { lang, t } = useLanguage();
   const items = useCartStore((s) => s.items);
   const menuPath = useCartStore((s) => s.menuPath);
   const updateQuantity = useCartStore((s) => s.updateQuantity);
@@ -58,8 +61,8 @@ export function CartClientView({ tableNumber, menuItems }: CartClientViewProps) 
       <div className="space-y-4">
         <EmptyState
           icon={ShoppingBag}
-          title="Your cart is empty"
-          description="Browse the menu and add dishes to start your order."
+          title={t.cartEmpty}
+          description={t.cartEmptyDesc}
           action={
             <Link
               href={menuPath || "/menu"}
@@ -67,7 +70,7 @@ export function CartClientView({ tableNumber, menuItems }: CartClientViewProps) 
                 className: "bg-amber-600 text-white hover:bg-amber-700",
               })}
             >
-              Back to Menu
+              {t.backToMenu}
             </Link>
           }
         />
@@ -86,11 +89,16 @@ export function CartClientView({ tableNumber, menuItems }: CartClientViewProps) 
           >
             <ArrowLeft className="h-4 w-4" />
           </Link>
-          <h1 className="text-xl font-bold tracking-tight">Your Cart</h1>
+          <h1 className="text-xl font-bold tracking-tight">{t.yourCart}</h1>
         </div>
-        <Badge className="bg-amber-600 text-white hover:bg-amber-600">
-          Table {tableNumber}
-        </Badge>
+        <div className="flex items-center gap-2">
+          <LanguageSwitcher variant="compact" />
+          <Badge className="bg-amber-600 text-white hover:bg-amber-600">
+            {tableNumber.toLowerCase().startsWith(t.table.toLowerCase())
+              ? tableNumber
+              : `${t.table} ${tableNumber}`}
+          </Badge>
+        </div>
       </div>
 
       <Card>
@@ -185,24 +193,26 @@ export function CartClientView({ tableNumber, menuItems }: CartClientViewProps) 
       {pricing ? (
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Bill Summary</CardTitle>
+            <CardTitle className="text-base">{t.tableBill}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-sm">
             <div className="flex justify-between text-muted-foreground">
-              <span>Item Subtotal</span>
+              <span>{t.subtotal}</span>
               <span>{formatINR(pricing.subtotal)}</span>
             </div>
             <div className="flex justify-between text-muted-foreground">
-              <span>Estimated GST</span>
+              <span>{t.taxGst}</span>
               <span>{formatINR(pricing.taxAmount)}</span>
             </div>
             <Separator className="my-2" />
             <div className="flex justify-between text-base font-bold">
-              <span>Payable Total</span>
+              <span>{t.grandTotal}</span>
               <span>{formatINR(pricing.totalAmount)}</span>
             </div>
             <p className="pt-1 text-[11px] text-muted-foreground">
-              Final prices and taxes are verified securely on the server when placing your order.
+              {lang === "mr"
+                ? "अंतिम दर आणि कर ऑर्डर देण्यापूर्वी सर्व्हरद्वारे तपासले जातात."
+                : "Final prices and taxes are verified securely on the server when placing your order."}
             </p>
           </CardContent>
         </Card>
@@ -213,7 +223,7 @@ export function CartClientView({ tableNumber, menuItems }: CartClientViewProps) 
           href={menuPath || "/menu"}
           className={buttonVariants({ variant: "outline" })}
         >
-          Add More Items
+          {lang === "mr" ? "+ आणखी पदार्थ जोडा" : "+ Add More Items"}
         </Link>
         <Link
           href="/checkout"
@@ -221,7 +231,7 @@ export function CartClientView({ tableNumber, menuItems }: CartClientViewProps) 
             className: "bg-amber-600 text-white hover:bg-amber-700",
           })}
         >
-          Proceed to Checkout →
+          {t.proceedToCheckout} →
         </Link>
       </div>
 
