@@ -23,45 +23,49 @@ export function CustomerMenuSplash({
 }: CustomerMenuSplashProps) {
   const t = CUSTOMER_TRANSLATIONS[lang];
   const [phase, setPhase] = useState<"enter" | "active" | "exit">("enter");
-  const { play } = useWelcomeVoiceNote();
+  const { isPlaying, play } = useWelcomeVoiceNote();
 
   // Clean table display (prevent duplicate "Table Table T6")
   const displayTable = tableNumber.toLowerCase().startsWith(t.table.toLowerCase())
     ? tableNumber
     : `${t.table} ${tableNumber}`;
 
-  // Start audio immediately upon scan/mount as the logo opens
+  // Attempt immediate voice greeting playback upon QR scan / splash mount
   useEffect(() => {
     void play(false);
   }, [play]);
 
-  // Smooth logo entrance and automatic transition to menu
+  // Entrance animation
   useEffect(() => {
-    // Start smooth logo reveal
     const enterTimer = setTimeout(() => {
       setPhase("active");
     }, 30);
+    return () => clearTimeout(enterTimer);
+  }, []);
 
-    // Smooth auto-exit to reveal menu (~1.8s)
-    const exitTimer = setTimeout(() => {
-      setPhase("exit");
-    }, 1800);
+  // If autoplay succeeds (e.g. desktop, webview, or PWA), auto-reveal menu smoothly
+  useEffect(() => {
+    if (isPlaying) {
+      const autoOpenTimer = setTimeout(() => {
+        setPhase("exit");
+        setTimeout(onFinished, 400);
+      }, 2200);
+      return () => clearTimeout(autoOpenTimer);
+    }
+  }, [isPlaying, onFinished]);
 
-    // Complete splash transition (~400ms fade)
-    const finishTimer = setTimeout(() => {
-      onFinished();
-    }, 2200);
-
-    return () => {
-      clearTimeout(enterTimer);
-      clearTimeout(exitTimer);
-      clearTimeout(finishTimer);
-    };
-  }, [onFinished]);
+  // When user touches or taps anywhere on the screen:
+  // Starts audio immediately via user gesture and opens the menu
+  function handleScreenTouch() {
+    void play(true);
+    setPhase("exit");
+    setTimeout(onFinished, 400);
+  }
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex pointer-events-none select-none flex-col items-center justify-center bg-background/95 backdrop-blur-xl transition-all duration-500 ease-in-out ${
+      onClick={handleScreenTouch}
+      className={`fixed inset-0 z-50 flex cursor-pointer select-none flex-col items-center justify-center bg-background/95 backdrop-blur-xl transition-all duration-500 ease-in-out ${
         phase === "exit"
           ? "opacity-0 scale-105 pointer-events-none"
           : "opacity-100 scale-100"
@@ -83,7 +87,7 @@ export function CustomerMenuSplash({
       <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-sm w-full">
         {/* Animated Brand Logo - Smoothly opens on scan */}
         <div
-          className={`relative mb-5 transition-all duration-700 ease-out ${
+          className={`relative mb-4 transition-all duration-700 ease-out ${
             phase === "enter"
               ? "opacity-0 scale-75 -translate-y-4"
               : "opacity-100 scale-100 translate-y-0"
@@ -132,17 +136,17 @@ export function CustomerMenuSplash({
           </div>
         </div>
 
-        {/* Ashok Saraf "Welcome to Dhamalwadi" Voice Indicator */}
+        {/* Ashok Saraf "Welcome to Dhamalwadi" Voice Card */}
         <div
-          className={`mt-6 w-full transition-all duration-700 delay-150 ease-out ${
+          className={`mt-5 w-full transition-all duration-700 delay-150 ease-out ${
             phase === "enter"
               ? "opacity-0 scale-90"
               : "opacity-100 scale-100"
           }`}
         >
-          <div className="relative flex items-center justify-center gap-3 rounded-2xl border border-amber-500/40 bg-card/80 p-3 shadow-md backdrop-blur-md">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 text-white shadow-sm">
-              <Volume2 className="h-4 w-4 animate-pulse" />
+          <div className="relative flex items-center justify-center gap-3 rounded-2xl border border-amber-500/40 bg-card/85 p-3.5 shadow-lg backdrop-blur-md">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 text-white shadow-md">
+              <Volume2 className="h-5 w-5 animate-pulse" />
             </div>
 
             <div className="text-left">
@@ -155,13 +159,13 @@ export function CustomerMenuSplash({
                 </span>
               </p>
               <p className="text-[11px] text-muted-foreground">
-                {lang === "mr" ? "अशोक सराफ यांच्या आवाजात स्वागत..." : "Ashok Saraf Voice Greeting..."}
+                {lang === "mr" ? "अशोक सराफ यांच्या आवाजात स्वागत" : "Ashok Saraf Style Greeting"}
               </p>
             </div>
           </div>
         </div>
 
-        {/* Smooth Loading Indicator */}
+        {/* Pulsing Tap / Open Notice */}
         <div
           className={`mt-6 w-full space-y-2 transition-all duration-700 delay-200 ease-out ${
             phase === "enter"
@@ -169,17 +173,13 @@ export function CustomerMenuSplash({
               : "opacity-100 translate-y-0"
           }`}
         >
-          <div className="h-1 w-full overflow-hidden rounded-full bg-muted/60">
-            <div
-              className={`h-full bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 transition-all duration-1800 ease-out ${
-                phase === "enter" ? "w-0" : "w-full"
-              }`}
-            />
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 py-2.5 px-3">
+            <p className="text-xs font-semibold text-amber-600 dark:text-amber-400 animate-pulse">
+              {lang === "mr"
+                ? "👆 आवाज सुरू करण्यासाठी कुठेही स्पर्श करा"
+                : "👆 Tap anywhere to start audio & open menu"}
+            </p>
           </div>
-
-          <p className="text-[11px] text-muted-foreground animate-pulse">
-            {t.openingMenu}
-          </p>
         </div>
       </div>
     </div>
