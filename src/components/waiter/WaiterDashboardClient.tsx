@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Banknote,
   BellRing,
   Check,
   RefreshCw,
   Utensils,
+  Volume2,
+  VolumeX,
   Wifi,
   WifiOff,
 } from "lucide-react";
@@ -15,6 +17,7 @@ import { formatINR } from "@/services/pricing";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useStaffAlertSound } from "@/hooks/useStaffAlertSound";
 import type { RestaurantTable } from "@/types/database";
 import type {
   WaiterCallWithTable,
@@ -46,19 +49,78 @@ export function WaiterDashboardClient({
   );
   const [refreshing, setRefreshing] = useState(false);
 
-  const refresh = useCallback(async () => {
-    try {
-      setRefreshing(true);
-      const res = await fetch("/api/waiter/dashboard", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = await res.json();
-      setWaiterCalls(data.waiterCalls ?? []);
-      setOrders(data.serviceOrders ?? []);
-      setTables(data.tables ?? []);
-    } finally {
-      setRefreshing(false);
-    }
-  }, []);
+  const knownOrderIdsRef = useRef<Set<string>>(
+    new Set(initialOrders.map((o) => o.id)),
+  );
+  const knownCallIdsRef = useRef<Set<string>>(
+    new Set(initialWaiterCalls.map((c) => c.id)),
+  );
+  const { soundEnabled, toggleSound, playOrderChime, playServiceChime } =
+    useStaffAlertSound();
+
+  const refresh = useCallback(
+    async (announceNew = true) => {
+      try {
+        setRefreshing(true);
+        const res = await fetch("/api/waiter/dashboard", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const incomingCalls: WaiterCallWithTable[] = data.waiterCalls ?? [];
+        const incomingOrders: WaiterOrderView[] = data.serviceOrders ?? [];
+
+        if (announceNew) {
+          let hasNewCall = false;
+          let callTable = "";
+          let callNote = "";
+          for (const c of incomingCalls) {
+            if (!knownCallIdsRef.current.has(c.id)) {
+              knownCallIdsRef.current.add(c.id);
+              if (c.status === "open") {
+                hasNewCall = true;
+                callTable = c.table_number;
+                callNote = c.note ?? "";
+              }
+            }
+          }
+
+          let hasNewOrder = false;
+          let orderTable = "";
+          let orderNumber = "";
+          for (const o of incomingOrders) {
+            if (!knownOrderIdsRef.current.has(o.id)) {
+              knownOrderIdsRef.current.add(o.id);
+              if (o.status === "new" || o.status === "ready") {
+                hasNewOrder = true;
+                orderTable = o.table_number;
+                orderNumber = o.order_number;
+              }
+            }
+          }
+
+          if (hasNewCall) {
+            playServiceChime();
+            toast.info(
+              `🛎️ Service Call: Table ${callTable}${callNote ? ` (${callNote})` : ""}`,
+              { duration: 7000 }
+            );
+          } else if (hasNewOrder) {
+            playOrderChime();
+            toast.success(
+              `🔔 New Order from Table ${orderTable} (#${orderNumber})!`,
+              { duration: 7000 }
+            );
+          }
+        }
+
+        setWaiterCalls(incomingCalls);
+        setOrders(incomingOrders);
+        setTables(data.tables ?? []);
+      } finally {
+        setRefreshing(false);
+      }
+    },
+    [playOrderChime, playServiceChime],
+  );
 
   useEffect(() => {
     let channel: ReturnType<
@@ -203,6 +265,26 @@ export function WaiterDashboardClient({
               </>
             )}
           </Badge>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={toggleSound}
+            title={soundEnabled ? "Alert Sound is ON" : "Alert Sound is MUTED"}
+            className="gap-1.5"
+          >
+            {soundEnabled ? (
+              <>
+                <Volume2 className="h-3.5 w-3.5 text-amber-600 animate-pulse" />
+                <span className="hidden sm:inline">Alert Sound On</span>
+              </>
+            ) : (
+              <>
+                <VolumeX className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="hidden sm:inline">Sound Off</span>
+              </>
+            )}
+          </Button>
           <Button
             type="button"
             size="sm"

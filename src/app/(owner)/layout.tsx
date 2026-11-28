@@ -6,6 +6,7 @@ import { PageShellSkeleton } from "@/components/shared/PageShellSkeleton";
 import { RoleBadge } from "@/components/shared/RoleBadge";
 import { StaffSignOutButton } from "@/components/shared/StaffSignOutButton";
 import { AdminSidebarNav } from "@/components/dashboard/AdminSidebarNav";
+import { AdminLiveAlertListener } from "@/components/dashboard/AdminLiveAlertListener";
 
 async function AdminGuard({ children }: { children: React.ReactNode }) {
   const session = await requireStaffRole(["owner", "manager"]);
@@ -40,13 +41,28 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
       </aside>
 
       <div className="flex flex-1 flex-col min-w-0">
+        {/* Desktop Top Header Bar with Live Alert Sound Controller */}
+        <header className="hidden h-14 items-center justify-between border-b bg-card px-6 md:flex">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Live Restaurant Console
+            </h2>
+          </div>
+          <div className="flex items-center gap-3">
+            <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
+          </div>
+        </header>
+
         <header className="border-b bg-card md:hidden">
           <div className="flex h-14 items-center justify-between px-4">
             <div className="flex items-center gap-2">
-              <span className="font-semibold">SmartDine Admin</span>
+              <span className="font-semibold text-sm">SmartDine Admin</span>
               <RoleBadge role={session.staff.role} />
             </div>
-            <StaffSignOutButton />
+            <div className="flex items-center gap-2">
+              <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
+              <StaffSignOutButton />
+            </div>
           </div>
           <div className="border-t">
             <AdminSidebarNav role={session.staff.role} orientation="horizontal" />

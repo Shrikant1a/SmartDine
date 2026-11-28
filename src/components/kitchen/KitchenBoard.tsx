@@ -56,7 +56,11 @@ export function KitchenBoard({
   const knownOrderIdsRef = useRef<Set<string>>(
     new Set(initialOrders.map((o) => o.id)),
   );
-  const { soundEnabled, toggleSound, playNewOrderChime } = useKitchenAlertSound();
+  const knownWaiterCallIdsRef = useRef<Set<string>>(
+    new Set(initialWaiterCalls.map((c) => c.id)),
+  );
+  const { soundEnabled, toggleSound, playNewOrderChime, playServiceCallChime } =
+    useKitchenAlertSound();
 
   const refreshSnapshot = useCallback(
     async (announceNew = true) => {
@@ -79,6 +83,16 @@ export function KitchenBoard({
           }
         }
 
+        const incomingNewCalls: KitchenWaiterCallView[] = [];
+        for (const call of data.waiterCalls) {
+          if (!knownWaiterCallIdsRef.current.has(call.id)) {
+            knownWaiterCallIdsRef.current.add(call.id);
+            if (call.status === "open") {
+              incomingNewCalls.push(call);
+            }
+          }
+        }
+
         if (announceNew && incomingNewIds.length > 0) {
           playNewOrderChime();
           setHighlightedIds((prev) => {
@@ -95,13 +109,22 @@ export function KitchenBoard({
           }, 12_000);
         }
 
+        if (announceNew && incomingNewCalls.length > 0) {
+          playServiceCallChime();
+          const first = incomingNewCalls[0];
+          toast.info(
+            `🛎️ Service Call: Table ${first.table_number}${first.note ? ` - ${first.note}` : ""}`,
+            { duration: 6000 }
+          );
+        }
+
         setOrders(data.orders);
         setWaiterCalls(data.waiterCalls);
       } finally {
         setRefreshing(false);
       }
     },
-    [playNewOrderChime],
+    [playNewOrderChime, playServiceCallChime],
   );
 
   // Supabase Realtime subscription + 10-second polling fallback
