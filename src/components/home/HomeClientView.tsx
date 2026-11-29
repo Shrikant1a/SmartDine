@@ -19,6 +19,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { WebsiteIntroSplash } from "@/components/home/WebsiteIntroSplash";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useLanguage } from "@/hooks/useLanguage";
 
 interface HomeRestaurantData {
@@ -67,7 +68,7 @@ export function HomeClientView({
 
       {/* Main Website - Reveals smoothly after splash */}
       <div
-        className={`min-h-screen bg-gradient-to-b from-amber-50/40 via-background to-background transition-opacity duration-700 ease-out ${
+        className={`min-h-screen bg-gradient-to-b from-amber-50/40 dark:from-amber-950/20 via-background to-background transition-opacity duration-700 ease-out ${
           splashFinished ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
       >
@@ -88,7 +89,8 @@ export function HomeClientView({
               </div>
             </Link>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <ThemeToggle variant="pill" />
               <LanguageSwitcher variant="pill" />
               <Link
                 href="/login"

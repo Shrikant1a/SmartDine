@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { UtensilsCrossed } from "lucide-react";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { useLanguage } from "@/hooks/useLanguage";
 
 export function CustomerHeader() {
@@ -28,8 +29,9 @@ export function CustomerHeader() {
           </div>
         </Link>
 
-        {/* Global Always-Sticky Language Switcher */}
+        {/* Global Always-Sticky Controls: Theme & Language */}
         <div className="flex items-center gap-2">
+          <ThemeToggle variant="pill" />
           <LanguageSwitcher variant="pill" />
         </div>
       </div>

@@ -9,6 +9,7 @@ import { AdminSidebarNav } from "@/components/dashboard/AdminSidebarNav";
 import { AdminLiveAlertListener } from "@/components/dashboard/AdminLiveAlertListener";
 import { AdminHeaderTitle } from "@/components/dashboard/AdminHeaderTitle";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
+import { ThemeToggle } from "@/components/shared/ThemeToggle";
 
 async function AdminGuard({ children }: { children: React.ReactNode }) {
   const session = await requireStaffRole(["owner", "manager"]);
@@ -49,6 +50,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
             <AdminHeaderTitle />
           </div>
           <div className="flex items-center gap-3">
+            <ThemeToggle variant="pill" />
             <LanguageSwitcher variant="pill" />
             <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
           </div>
@@ -61,6 +63,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
               <RoleBadge role={session.staff.role} />
             </div>
             <div className="flex items-center gap-2">
+              <ThemeToggle variant="compact" />
               <LanguageSwitcher variant="compact" />
               <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
               <StaffSignOutButton />
