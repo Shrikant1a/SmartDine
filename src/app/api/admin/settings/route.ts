@@ -4,7 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { restaurantSettingsSchema } from "@/lib/validation/admin";
 import { getAdminRestaurantSettings } from "@/services/admin-server";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireApiStaffPermission("settings:view");
     const restaurant = await getAdminRestaurantSettings(session.staff.restaurant_id);

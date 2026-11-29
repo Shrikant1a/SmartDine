@@ -5,7 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { menuItemInputSchema } from "@/lib/validation/admin";
 import { getAdminMenuData } from "@/services/admin-server";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireApiStaffPermission("menu:manage");
     const data = await getAdminMenuData(session.staff.restaurant_id);

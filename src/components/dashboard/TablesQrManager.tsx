@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import QRCode from "qrcode";
 import {
   CheckCircle2,
   Download,
@@ -80,6 +79,7 @@ export function TablesQrManager({
     const base =
       typeof window !== "undefined" ? window.location.origin : siteUrl;
     const fullUrl = `${base}${qrPath}`;
+    const QRCode = (await import("qrcode")).default;
     const [pngDataUrl, svgString] = await Promise.all([
       QRCode.toDataURL(fullUrl, { width: 512, margin: 2 }),
       QRCode.toString(fullUrl, { type: "svg", margin: 2 }),

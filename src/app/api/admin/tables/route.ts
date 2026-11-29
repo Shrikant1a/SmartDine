@@ -6,7 +6,7 @@ import { generateRawQrToken, hashQrToken } from "@/lib/security/qr";
 import { tableCreateSchema } from "@/lib/validation/admin";
 import { getAdminTablesData } from "@/services/admin-server";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireApiStaffPermission("tables:manage");
     const tables = await getAdminTablesData(session.staff.restaurant_id);

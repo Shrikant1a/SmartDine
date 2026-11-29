@@ -80,7 +80,7 @@ async function fetchCustomerMenuCatalogUncached(): Promise<CustomerMenuCatalog |
 
   const restaurant = restRows[0] as PublicRestaurantInfo;
 
-  const [catRes, itemRes, varRes, addonRes] = await Promise.all([
+  const [catRes, itemRes] = await Promise.all([
     admin
       .from("categories")
       .select("*")
@@ -93,35 +93,50 @@ async function fetchCustomerMenuCatalogUncached(): Promise<CustomerMenuCatalog |
       .eq("restaurant_id", restaurant.id)
       .eq("is_archived", false)
       .order("sort_order", { ascending: true }),
-    admin
-      .from("menu_item_variants")
-      .select("*")
-      .order("sort_order", { ascending: true }),
-    admin
-      .from("menu_item_addons")
-      .select("*")
-      .order("sort_order", { ascending: true }),
   ]);
 
   if (catRes.error || itemRes.error) {
     throw new Error("Failed to load menu catalog");
   }
 
+  const rawItems = (itemRes.data ?? []) as MenuItem[];
+  const itemIds = rawItems.map((item) => item.id);
+
+  let variantsData: MenuItemVariant[] = [];
+  let addonsData: MenuItemAddon[] = [];
+
+  if (itemIds.length > 0) {
+    const [varRes, addonRes] = await Promise.all([
+      admin
+        .from("menu_item_variants")
+        .select("id, menu_item_id, name, price, is_available, sort_order")
+        .in("menu_item_id", itemIds)
+        .order("sort_order", { ascending: true }),
+      admin
+        .from("menu_item_addons")
+        .select("id, menu_item_id, name, price, is_available, sort_order")
+        .in("menu_item_id", itemIds)
+        .order("sort_order", { ascending: true }),
+    ]);
+    variantsData = (varRes.data ?? []) as MenuItemVariant[];
+    addonsData = (addonRes.data ?? []) as MenuItemAddon[];
+  }
+
   const variantsByItem = new Map<string, MenuItemVariant[]>();
-  for (const v of (varRes.data ?? []) as MenuItemVariant[]) {
+  for (const v of variantsData) {
     const arr = variantsByItem.get(v.menu_item_id) ?? [];
     arr.push({ ...v, price: Number(v.price) });
     variantsByItem.set(v.menu_item_id, arr);
   }
 
   const addonsByItem = new Map<string, MenuItemAddon[]>();
-  for (const a of (addonRes.data ?? []) as MenuItemAddon[]) {
+  for (const a of addonsData) {
     const arr = addonsByItem.get(a.menu_item_id) ?? [];
     arr.push({ ...a, price: Number(a.price) });
     addonsByItem.set(a.menu_item_id, arr);
   }
 
-  const items: MenuItemWithOptions[] = ((itemRes.data ?? []) as MenuItem[]).map(
+  const items: MenuItemWithOptions[] = rawItems.map(
     (item) => ({
       ...item,
       base_price: Number(item.base_price),

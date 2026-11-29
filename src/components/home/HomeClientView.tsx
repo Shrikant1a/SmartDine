@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -33,13 +33,45 @@ interface HomeRestaurantData {
   is_open?: boolean;
 }
 
+function subscribeIntro(callback: () => void) {
+  window.addEventListener("storage", callback);
+  return () => window.removeEventListener("storage", callback);
+}
+
+function getIntroSeenSnapshot(): boolean {
+  try {
+    return sessionStorage.getItem("smartdine_intro_seen") === "1";
+  } catch {
+    return false;
+  }
+}
+
+function getIntroSeenServerSnapshot(): boolean {
+  return false;
+}
+
 export function HomeClientView({
   restaurant,
 }: {
   restaurant: HomeRestaurantData | null;
 }) {
-  const [splashFinished, setSplashFinished] = useState(false);
+  const introSeen = useSyncExternalStore(
+    subscribeIntro,
+    getIntroSeenSnapshot,
+    getIntroSeenServerSnapshot,
+  );
+  const [splashDismissed, setSplashDismissed] = useState(false);
+  const splashFinished = introSeen || splashDismissed;
   const { lang } = useLanguage();
+
+  function handleSplashComplete() {
+    setSplashDismissed(true);
+    try {
+      sessionStorage.setItem("smartdine_intro_seen", "1");
+    } catch {
+      // ignore
+    }
+  }
 
   const hotelName = restaurant?.name || "Shri Hotel";
   const hotelDesc =
@@ -63,7 +95,7 @@ export function HomeClientView({
           logoUrl={hotelImage}
           description={hotelDesc}
           address={hotelAddress}
-          onFinished={() => setSplashFinished(true)}
+          onFinished={handleSplashComplete}
         />
       )}
 

@@ -26,13 +26,13 @@ export function WebsiteIntroSplash({
 
   // Step 1: Smooth Logo animation
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("logo"), 60);
-    const t2 = setTimeout(() => setPhase("hotel"), 650);
-    const t3 = setTimeout(() => setPhase("showcase"), 1250);
+    const t1 = setTimeout(() => setPhase("logo"), 50);
+    const t2 = setTimeout(() => setPhase("hotel"), 500);
+    const t3 = setTimeout(() => setPhase("showcase"), 950);
     const t4 = setTimeout(() => {
       setPhase("exit");
-      setTimeout(onFinished, 500);
-    }, 3400);
+      setTimeout(onFinished, 300);
+    }, 2200);
 
     return () => {
       clearTimeout(t1);
@@ -42,10 +42,12 @@ export function WebsiteIntroSplash({
     };
   }, [onFinished]);
 
-  // Fast-forward on user tap anywhere
-  function handleFastForward() {
-    setPhase("exit");
-    setTimeout(onFinished, 400);
+  // Instant fast-forward on user tap or skip button
+  function handleFastForward(e?: React.MouseEvent) {
+    if (e) {
+      e.stopPropagation();
+    }
+    onFinished();
   }
 
   const hotelImage =

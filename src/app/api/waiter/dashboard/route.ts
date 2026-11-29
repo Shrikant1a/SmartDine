@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { AuthorizationError, requireApiStaffPermission } from "@/lib/auth/session";
 import { fetchWaiterDashboardSnapshot } from "@/services/waiter-server";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireApiStaffPermission("waiter_calls:view");
     const snapshot = await fetchWaiterDashboardSnapshot(

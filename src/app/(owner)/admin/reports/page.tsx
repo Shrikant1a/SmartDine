@@ -5,7 +5,7 @@ import { getAdminOverviewData } from "@/services/admin-server";
 import { formatINR } from "@/services/pricing";
 import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { OverviewCharts } from "@/components/dashboard/OverviewCharts";
+import { DynamicOverviewCharts as OverviewCharts } from "@/components/dashboard/DynamicOverviewCharts";
 import { PageShellSkeleton } from "@/components/shared/PageShellSkeleton";
 
 async function ReportsContent() {

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { hasPermission, hasRole } from "@/lib/auth/rbac";
@@ -13,40 +14,43 @@ export interface AuthenticatedStaffContext {
 
 /**
  * Resolves the currently authenticated Supabase user and verifies they have an active staff record.
+ * Wrapped with React.cache() to deduplicate requests across layouts, pages, and components within the same request lifecycle.
  * Returns null if unauthenticated or inactive/non-staff.
  */
-export async function getCurrentStaffSession(): Promise<AuthenticatedStaffContext | null> {
-  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-    return null;
-  }
+export const getCurrentStaffSession = cache(
+  async function getCurrentStaffSession(): Promise<AuthenticatedStaffContext | null> {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+      return null;
+    }
 
-  const supabase = await createSupabaseServerClient();
-  const {
-    data: { user },
-    error: authError,
-  } = await supabase.auth.getUser();
+    const supabase = await createSupabaseServerClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
 
-  if (authError || !user) {
-    return null;
-  }
+    if (authError || !user) {
+      return null;
+    }
 
-  const { data: staff, error: staffError } = await supabase
-    .from("staff")
-    .select("*")
-    .eq("user_id", user.id)
-    .eq("is_active", true)
-    .maybeSingle();
+    const { data: staff, error: staffError } = await supabase
+      .from("staff")
+      .select("*")
+      .eq("user_id", user.id)
+      .eq("is_active", true)
+      .maybeSingle();
 
-  if (staffError || !staff) {
-    return null;
-  }
+    if (staffError || !staff) {
+      return null;
+    }
 
-  return {
-    userId: user.id,
-    email: user.email ?? staff.email,
-    staff: staff as StaffMember,
-  };
-}
+    return {
+      userId: user.id,
+      email: user.email ?? staff.email,
+      staff: staff as StaffMember,
+    };
+  },
+);
 
 /**
  * Server Component guard: redirects to /login when unauthenticated or /unauthorized when role lacks access.

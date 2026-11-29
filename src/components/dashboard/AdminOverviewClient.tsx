@@ -6,7 +6,7 @@ import { ArrowRight, BellRing, ChefHat, RefreshCw } from "lucide-react";
 import { formatINR } from "@/services/pricing";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { OverviewCharts } from "@/components/dashboard/OverviewCharts";
+import { DynamicOverviewCharts as OverviewCharts } from "@/components/dashboard/DynamicOverviewCharts";
 import { useAdminLanguage } from "@/hooks/useLanguage";
 import type { DashboardAnalytics } from "@/services/analytics";
 import { toast } from "sonner";

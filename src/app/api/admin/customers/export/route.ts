@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { AuthorizationError, requireStaffRole } from "@/lib/auth/session";
 import { exportCustomersCsv } from "@/services/loyalty-server";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireStaffRole(["owner", "manager"]);
     const isOwner = session.staff.role === "owner";

@@ -3,7 +3,7 @@ import { AuthorizationError, requireApiStaffPermission } from "@/lib/auth/sessio
 import { getAdminOrdersData } from "@/services/admin-server";
 import { buildOrdersCsvReport } from "@/services/analytics";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireApiStaffPermission("reports:view");
     const orders = await getAdminOrdersData(session.staff.restaurant_id);

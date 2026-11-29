@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getVerifiedTableSession } from "@/lib/security/table-session";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await getVerifiedTableSession();
     if (!session) {
@@ -31,6 +31,9 @@ export async function GET() {
       password: data.wifi_password,
     });
   } catch (err) {
+    if (err && typeof err === "object" && "digest" in err) {
+      throw err;
+    }
     console.error("[api/table/wifi] Error:", err);
     return NextResponse.json(
       { error: "Unable to load Wi-Fi details." },

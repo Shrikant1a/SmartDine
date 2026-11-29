@@ -4,7 +4,7 @@ import { AuthorizationError, requireApiStaffPermission } from "@/lib/auth/sessio
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { categoryInputSchema } from "@/lib/validation/admin";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireApiStaffPermission("menu:manage");
     const admin = createSupabaseAdminClient();

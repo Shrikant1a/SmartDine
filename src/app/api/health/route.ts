@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getEnvDiagnostics } from "@/lib/env-server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
-export async function GET() {
+export async function GET(_request: Request) {
   const env = getEnvDiagnostics();
   let databaseConnected = false;
   let restaurantName: string | null = null;

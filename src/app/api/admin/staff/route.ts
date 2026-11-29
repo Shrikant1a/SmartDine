@@ -4,7 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createStaffSchema } from "@/lib/validation/auth";
 import { getAdminStaffData } from "@/services/admin-server";
 
-export async function GET() {
+export async function GET(_request: Request) {
   try {
     const session = await requireApiStaffPermission("staff:view");
     const data = await getAdminStaffData(session.staff.restaurant_id);
