@@ -10,7 +10,6 @@ import {
   MapPin,
   Phone,
   QrCode,
-  RotateCcw,
   ShieldCheck,
   Sparkles,
   UtensilsCrossed,
@@ -142,32 +141,6 @@ export function HomeClientView({
                   <Phone className="h-3.5 w-3.5 text-amber-600" />
                   <span>{hotelPhone}</span>
                 </div>
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-3">
-                <Link
-                  href="/menu"
-                  className={buttonVariants({
-                    size: "lg",
-                    className: "bg-amber-600 text-white hover:bg-amber-700 shadow-md font-semibold text-sm",
-                  })}
-                >
-                  <UtensilsCrossed className="mr-2 h-4 w-4" />
-                  {lang === "mr" ? "डिजिटल मेनू पहा" : "View Digital Menu"}
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => setSplashFinished(false)}
-                  className={buttonVariants({
-                    variant: "outline",
-                    size: "lg",
-                    className: "gap-1.5 text-xs font-semibold",
-                  })}
-                >
-                  <RotateCcw className="h-3.5 w-3.5 text-amber-600" />
-                  <span>{lang === "mr" ? "पुन्हा ॲनिमेशन पहा" : "Replay Intro"}</span>
-                </button>
               </div>
             </div>
 
