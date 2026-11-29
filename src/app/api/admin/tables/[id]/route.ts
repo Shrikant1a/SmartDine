@@ -73,21 +73,61 @@ export async function DELETE(
     }
 
     const admin = createSupabaseAdminClient();
-    const { error } = await admin
+
+    // 1. Check for active orders
+    const { data: activeOrders, error: activeErr } = await admin
+      .from("orders")
+      .select("id")
+      .eq("table_id", parsedId.data)
+      .in("status", ["new", "preparing", "ready"])
+      .limit(1);
+
+    if (activeErr) {
+      return NextResponse.json({ error: activeErr.message }, { status: 500 });
+    }
+
+    if (activeOrders && activeOrders.length > 0) {
+      return NextResponse.json(
+        { error: "Cannot delete table with active orders in kitchen/service" },
+        { status: 400 },
+      );
+    }
+
+    // 2. Attempt hard delete
+    const { error: deleteError } = await admin
       .from("restaurant_tables")
-      .update({ is_active: false, status: "inactive" })
+      .delete()
       .eq("id", parsedId.data)
       .eq("restaurant_id", session.staff.restaurant_id);
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+    if (deleteError) {
+      if (deleteError.code === "23503" || deleteError.message?.includes("foreign key")) {
+        return NextResponse.json(
+          {
+            error:
+              "Cannot delete table with existing order history. You can use 'Disable' to deactivate it.",
+          },
+          { status: 409 },
+        );
+      }
+      return NextResponse.json({ error: deleteError.message }, { status: 500 });
     }
+
+    // 3. Log audit
+    await admin.from("audit_logs").insert({
+      restaurant_id: session.staff.restaurant_id,
+      staff_id: session.staff.id,
+      actor_role: session.staff.role,
+      action: "table.delete",
+      entity_type: "restaurant_table",
+      entity_id: parsedId.data,
+    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {
     if (err instanceof AuthorizationError) {
       return NextResponse.json({ error: err.message }, { status: err.statusCode });
     }
-    return NextResponse.json({ error: "Failed to deactivate table" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to delete table" }, { status: 500 });
   }
 }

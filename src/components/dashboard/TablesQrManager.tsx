@@ -10,6 +10,7 @@ import {
   Printer,
   QrCode,
   RefreshCw,
+  Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,7 @@ export function TablesQrManager({
   const [creating, setCreating] = useState(false);
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
   const [openingQrId, setOpeningQrId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [activeQr, setActiveQr] = useState<GeneratedQrState | null>(null);
   const [qrHistory, setQrHistory] = useState<Record<string, GeneratedQrState>>({});
 
@@ -169,6 +171,34 @@ export function TablesQrManager({
     );
   }
 
+  async function handleDeleteTable(tbl: TableRow) {
+    if (
+      !confirm(
+        `Are you sure you want to delete Table ${tbl.table_number}? This cannot be undone.`,
+      )
+    ) {
+      return;
+    }
+
+    setDeletingId(tbl.id);
+    try {
+      const res = await fetch(`/api/admin/tables/${tbl.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Failed to delete table");
+        return;
+      }
+      setTables((prev) => prev.filter((t) => t.id !== tbl.id));
+      toast.success(`Table ${tbl.table_number} deleted successfully`);
+    } catch {
+      toast.error("Failed to delete table");
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   function downloadPng(qr: GeneratedQrState) {
     const link = document.createElement("a");
     link.href = qr.pngDataUrl;
@@ -275,20 +305,36 @@ export function TablesQrManager({
                       {tbl.token_version}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => void openTableQr(tbl)}
-                    disabled={openingQrId === tbl.id}
-                    className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/10 text-amber-600 transition-all duration-200 hover:scale-110 hover:border-amber-500 hover:bg-amber-500/20 active:scale-95 disabled:pointer-events-none dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400 cursor-pointer shadow-2xs"
-                    title={`Table ${tbl.table_number} चा QR कोड उघडा / Open QR`}
-                    aria-label={`Open Table ${tbl.table_number} QR Code`}
-                  >
-                    {openingQrId === tbl.id ? (
-                      <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
-                    ) : (
-                      <QrCode className="h-5 w-5 transition-transform duration-200 group-hover:rotate-6" />
-                    )}
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => void openTableQr(tbl)}
+                      disabled={openingQrId === tbl.id}
+                      className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/10 text-amber-600 transition-all duration-200 hover:scale-110 hover:border-amber-500 hover:bg-amber-500/20 active:scale-95 disabled:pointer-events-none dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400 cursor-pointer shadow-2xs"
+                      title={`Table ${tbl.table_number} चा QR कोड उघडा / Open QR`}
+                      aria-label={`Open Table ${tbl.table_number} QR Code`}
+                    >
+                      {openingQrId === tbl.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
+                      ) : (
+                        <QrCode className="h-5 w-5 transition-transform duration-200 group-hover:rotate-6" />
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteTable(tbl)}
+                      disabled={deletingId === tbl.id}
+                      className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-500/30 bg-red-500/10 text-red-600 transition-all duration-200 hover:scale-110 hover:border-red-500 hover:bg-red-500/20 active:scale-95 disabled:pointer-events-none dark:border-red-500/30 dark:bg-red-500/15 dark:text-red-400 cursor-pointer shadow-2xs"
+                      title={`Table ${tbl.table_number} हटवा / Delete`}
+                      aria-label={`Delete Table ${tbl.table_number}`}
+                    >
+                      {deletingId === tbl.id ? (
+                        <Loader2 className="h-4 w-4 animate-spin text-red-600" />
+                      ) : (
+                        <Trash2 className="h-4 w-4 transition-transform duration-200 group-hover:scale-110" />
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-1">
