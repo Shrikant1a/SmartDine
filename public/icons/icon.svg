@@ -1,7 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect width="128" height="128" rx="28" fill="#D97706"/>
-  <path d="M42 28v32c0 8.8 7.2 16 16 16v24" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-  <path d="M32 28v20c0 6.6 5.4 12 12 12h12" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-  <path d="M84 28v72" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
-  <path d="M84 28c10 0 16 12 16 26 0 10-6 18-16 18" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F59E0B"/>
+      <stop offset="50%" stop-color="#D97706"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#78350F" flood-opacity="0.3"/>
+    </filter>
+  </defs>
+  <rect width="128" height="128" rx="32" fill="url(#amberGrad)"/>
+  <rect x="2.5" y="2.5" width="123" height="123" rx="29.5" fill="none" stroke="#FDE68A" stroke-width="2.5" stroke-opacity="0.5"/>
+  <g transform="translate(24, 24) scale(3.33)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)">
+    <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/>
+    <path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/>
+    <path d="m2.1 21.8 6.4-6.3"/>
+    <path d="m19 5-7 7"/>
+  </g>
 </svg>
