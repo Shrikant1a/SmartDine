@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { WebsiteIntroSplash } from "@/components/home/WebsiteIntroSplash";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { Footer } from "@/components/layout/Footer";
 import { useLanguage } from "@/hooks/useLanguage";
 
 interface HomeRestaurantData {
@@ -271,6 +272,9 @@ export function HomeClientView({
             </span>
           </div>
         </main>
+
+        {/* Global Website Footer */}
+        <Footer />
       </div>
     </>
   );

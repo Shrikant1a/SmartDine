@@ -10,6 +10,7 @@ import { AdminLiveAlertListener } from "@/components/dashboard/AdminLiveAlertLis
 import { AdminHeaderTitle } from "@/components/dashboard/AdminHeaderTitle";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
+import { Footer } from "@/components/layout/Footer";
 
 async function AdminGuard({ children }: { children: React.ReactNode }) {
   const session = await requireStaffRole(["owner", "manager"]);
@@ -74,6 +75,7 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <Footer className="border-t bg-card" />
       </div>
     </div>
   );
