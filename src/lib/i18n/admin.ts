@@ -16,6 +16,7 @@ export interface AdminTranslations {
   adminTitle: string;
   restaurantConsole: string;
   liveConsole: string;
+  refresh: string;
   signOut: string;
   dashboardOverview: string;
   dashboardDesc: string;
@@ -145,6 +146,7 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     restaurantConsole: "Restaurant Console",
     liveConsole: "Live Restaurant Console",
     signOut: "Sign Out",
+    refresh: "Refresh",
     dashboardOverview: "Dashboard Overview",
     dashboardDesc: "Live sales, order counts, popular dishes, and payment summary from PostgreSQL.",
     todaySales: "Today's Sales",
@@ -271,6 +273,7 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     restaurantConsole: "रेस्टॉरंट कन्सोल",
     liveConsole: "थेट रेस्टॉरंट कन्सोल",
     signOut: "बाहेर पडा",
+    refresh: "रिफ्रेश करा",
     dashboardOverview: "डॅशबोर्ड सारांश",
     dashboardDesc: "थेट विक्री, ऑर्डर संख्या, लोकप्रिय पदार्थ आणि पेमेंट सारांश.",
     todaySales: "आजची विक्री",

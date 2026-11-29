@@ -1,15 +1,45 @@
 "use client";
 
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, ChefHat } from "lucide-react";
+import { ArrowRight, BellRing, ChefHat, RefreshCw } from "lucide-react";
 import { formatINR } from "@/services/pricing";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { OverviewCharts } from "@/components/dashboard/OverviewCharts";
 import { useAdminLanguage } from "@/hooks/useLanguage";
 import type { DashboardAnalytics } from "@/services/analytics";
+import { toast } from "sonner";
 
-export function AdminOverviewClient({ analytics }: { analytics: DashboardAnalytics }) {
+export function AdminOverviewClient({ analytics: initialAnalytics }: { analytics: DashboardAnalytics }) {
   const { lang, t } = useAdminLanguage();
+  const [analytics, setAnalytics] = useState<DashboardAnalytics>(initialAnalytics);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchOverview = useCallback(async (isManual = false) => {
+    try {
+      if (isManual) setRefreshing(true);
+      const res = await fetch("/api/admin/overview", { cache: "no-store" });
+      if (!res.ok) return;
+      const json = await res.json();
+      if (json.analytics) {
+        setAnalytics(json.analytics);
+        if (isManual) toast.success("Dashboard metrics updated");
+      }
+    } catch {
+      // keep current
+    } finally {
+      if (isManual) setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // Live polling every 10 seconds for real-time overview metrics
+    const timer = setInterval(() => {
+      void fetchOverview(false);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [fetchOverview]);
 
   const kpis = [
     {
@@ -41,9 +71,22 @@ export function AdminOverviewClient({ analytics }: { analytics: DashboardAnalyti
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t.dashboardOverview}</h1>
-        <p className="text-sm text-muted-foreground">{t.dashboardDesc}</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t.dashboardOverview}</h1>
+          <p className="text-sm text-muted-foreground">{t.dashboardDesc}</p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={refreshing}
+          onClick={() => void fetchOverview(true)}
+          className="gap-1.5"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          {t.refresh || "Refresh"}
+        </Button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">

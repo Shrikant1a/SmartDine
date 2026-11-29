@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Banknote, Eye, Search } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Banknote, Eye, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +37,32 @@ export function OrdersManager({
   const [paymentFilter, setPaymentFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderRow | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+
+  const fetchLatestOrders = useCallback(async (isManual = false) => {
+    try {
+      if (isManual) setRefreshing(true);
+      const res = await fetch("/api/admin/orders", { cache: "no-store" });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (Array.isArray(data.orders)) {
+        setOrders(data.orders);
+        if (isManual) toast.success("Orders refreshed");
+      }
+    } catch {
+      // Keep existing orders on error
+    } finally {
+      if (isManual) setRefreshing(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    // Live polling every 5 seconds for newly placed table orders
+    const interval = setInterval(() => {
+      void fetchLatestOrders(false);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [fetchLatestOrders]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -153,6 +179,18 @@ export function OrdersManager({
           <option value="failed">{t.paymentFailed}</option>
           <option value="refunded">{t.paymentRefunded}</option>
         </select>
+
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          disabled={refreshing}
+          onClick={() => void fetchLatestOrders(true)}
+          className="ml-auto gap-1.5"
+        >
+          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+          {t.refresh || "Refresh"}
+        </Button>
       </div>
 
       <Card>

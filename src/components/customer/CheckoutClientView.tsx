@@ -51,13 +51,6 @@ export function CheckoutClientView({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Stable idempotency key per checkout session to block duplicate orders on repeated clicks
-  const [idempotencyKey] = useState(() =>
-    typeof crypto !== "undefined" && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`,
-  );
-
   const pricing = useMemo(() => {
     if (items.length === 0) return null;
     return calculateOrderPricing(
@@ -96,6 +89,11 @@ export function CheckoutClientView({
     setError(null);
     setSubmitting(true);
 
+    const submissionIdempotencyKey =
+      typeof crypto !== "undefined" && crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
     try {
       const res = await fetch("/api/orders", {
         method: "POST",
@@ -106,7 +104,7 @@ export function CheckoutClientView({
           customerPhone: customerPhone.trim() || undefined,
           whatsappConsent: Boolean(customerPhone.trim() && whatsappConsent),
           specialInstructions: specialInstructions.trim() || undefined,
-          idempotencyKey,
+          idempotencyKey: submissionIdempotencyKey,
           items: items.map((entry) => ({
             menuItemId: entry.menuItemId,
             variantId: entry.variantId,

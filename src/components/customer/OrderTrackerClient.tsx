@@ -41,10 +41,22 @@ export function OrderTrackerClient({
 }) {
   const { lang, t } = useLanguage();
   const [order, setOrder] = useState<Order>(initialOrder);
+  const [tableOrders, setTableOrders] = useState<Order[]>([]);
   const [connectionState, setConnectionState] = useState<"live" | "polling">(
     "polling",
   );
   const [refreshing, setRefreshing] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/orders", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && Array.isArray(data.orders)) {
+          setTableOrders(data.orders);
+        }
+      })
+      .catch(() => {});
+  }, [order.id]);
 
   const fetchLatestOrder = useCallback(async () => {
     try {
@@ -140,6 +152,48 @@ export function OrderTrackerClient({
 
   return (
     <div className="space-y-5">
+      {tableOrders.length > 1 && (
+        <Card className="border-amber-500/30 bg-amber-500/5">
+          <CardContent className="p-3.5 space-y-2">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-semibold text-amber-800 dark:text-amber-300">
+                {lang === "mr"
+                  ? `या टेबलवर एकूण ${tableOrders.length} ऑर्डर्स आहेत:`
+                  : `You have ${tableOrders.length} active orders for this table:`}
+              </p>
+              <Link
+                href="/menu"
+                className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 hover:underline"
+              >
+                {lang === "mr" ? "टेबल बिल पहा →" : "View Table Bill →"}
+              </Link>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {tableOrders.map((o) => (
+                <Link
+                  key={o.id}
+                  href={`/order/${o.id}`}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+                    o.id === order.id
+                      ? "border-amber-600 bg-amber-600 text-white shadow-sm"
+                      : "border-border bg-card hover:border-amber-600/50"
+                  }`}
+                >
+                  <span>#{o.order_number}</span>
+                  <Badge
+                    variant={o.id === order.id ? "secondary" : "outline"}
+                    className="text-[10px] px-1 py-0 capitalize"
+                  >
+                    {o.status}
+                  </Badge>
+                  <span className="font-bold">{formatINR(o.total_amount)}</span>
+                </Link>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Card className="border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20">
         <CardContent className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
@@ -350,9 +404,17 @@ export function OrderTrackerClient({
         </CardContent>
       </Card>
 
-      <div className="flex justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Link href="/menu" className={buttonVariants({ variant: "outline" })}>
-          Order More Items
+          {lang === "mr" ? "आणखी पदार्थ मागवा" : "Order More Items"}
+        </Link>
+        <Link
+          href="/menu"
+          className={buttonVariants({
+            className: "bg-amber-600 text-white hover:bg-amber-700 font-semibold",
+          })}
+        >
+          {lang === "mr" ? "टेबलचे एकूण बिल व ऑर्डर्स पहा" : "View Table Bill & All Orders"}
         </Link>
       </div>
     </div>
