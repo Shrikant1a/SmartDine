@@ -4,6 +4,7 @@ import { useState } from "react";
 import QRCode from "qrcode";
 import {
   Download,
+  ExternalLink,
   Loader2,
   Plus,
   Printer,
@@ -50,8 +51,27 @@ export function TablesQrManager({
   const [capacity, setCapacity] = useState("4");
   const [creating, setCreating] = useState(false);
   const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
+  const [openingQrId, setOpeningQrId] = useState<string | null>(null);
   const [activeQr, setActiveQr] = useState<GeneratedQrState | null>(null);
   const [qrHistory, setQrHistory] = useState<Record<string, GeneratedQrState>>({});
+
+  async function openTableQr(tbl: TableRow) {
+    if (qrHistory[tbl.id]) {
+      setActiveQr(qrHistory[tbl.id]);
+      return;
+    }
+
+    setOpeningQrId(tbl.id);
+    try {
+      if (tbl.raw_qr_token) {
+        await buildQrPreview(tbl, `/menu/${tbl.raw_qr_token}`);
+      } else {
+        await handleRegenerate(tbl);
+      }
+    } finally {
+      setOpeningQrId(null);
+    }
+  }
 
   async function buildQrPreview(tbl: TableRow, qrPath: string) {
     const base =
@@ -237,7 +257,6 @@ export function TablesQrManager({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {tables.map((tbl) => {
-          const cachedQr = qrHistory[tbl.id];
           return (
             <Card key={tbl.id} className={!tbl.is_active ? "opacity-60" : ""}>
               <CardContent className="space-y-3 p-4">
@@ -256,10 +275,38 @@ export function TablesQrManager({
                       {tbl.token_version}
                     </p>
                   </div>
-                  <QrCode className="h-5 w-5 text-amber-600" />
+                  <button
+                    type="button"
+                    onClick={() => void openTableQr(tbl)}
+                    disabled={openingQrId === tbl.id}
+                    className="group flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-amber-500/35 bg-amber-500/10 text-amber-600 transition-all duration-200 hover:scale-110 hover:border-amber-500 hover:bg-amber-500/20 active:scale-95 disabled:pointer-events-none dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-400 cursor-pointer shadow-2xs"
+                    title={`Table ${tbl.table_number} चा QR कोड उघडा / Open QR`}
+                    aria-label={`Open Table ${tbl.table_number} QR Code`}
+                  >
+                    {openingQrId === tbl.id ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-amber-600" />
+                    ) : (
+                      <QrCode className="h-5 w-5 transition-transform duration-200 group-hover:rotate-6" />
+                    )}
+                  </button>
                 </div>
 
                 <div className="flex flex-wrap gap-2 pt-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    disabled={openingQrId === tbl.id}
+                    onClick={() => void openTableQr(tbl)}
+                    className="gap-1.5"
+                  >
+                    {openingQrId === tbl.id ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <QrCode className="h-3.5 w-3.5 text-amber-600" />
+                    )}
+                    View QR
+                  </Button>
                   <Button
                     type="button"
                     size="sm"
@@ -272,18 +319,8 @@ export function TablesQrManager({
                     ) : (
                       <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
                     )}
-                    {cachedQr ? "Rotate QR" : "Generate / Rotate QR"}
+                    Rotate QR
                   </Button>
-                  {cachedQr ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="secondary"
-                      onClick={() => setActiveQr(cachedQr)}
-                    >
-                      View QR
-                    </Button>
-                  ) : null}
                   <Button
                     type="button"
                     size="sm"
@@ -330,12 +367,12 @@ export function TablesQrManager({
           <DialogHeader>
             <DialogTitle>Table {activeQr?.tableNumber} QR Code</DialogTitle>
             <DialogDescription>
-              Raw QR URL is only displayed at generation time for security. Download or print this stand now.
+              Table digital menu ordering QR code. Download or print this stand for guests.
             </DialogDescription>
           </DialogHeader>
           {activeQr ? (
             <div className="space-y-4">
-              <div className="mx-auto flex w-fit justify-center rounded-xl border bg-white p-3">
+              <div className="mx-auto flex w-fit justify-center rounded-xl border bg-white p-3 shadow-xs">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={activeQr.pngDataUrl}
@@ -346,7 +383,7 @@ export function TablesQrManager({
               <p className="break-all rounded bg-muted p-2 font-mono text-[11px] text-muted-foreground">
                 {activeQr.fullUrl}
               </p>
-              <div className="flex justify-center gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 <Button
                   type="button"
                   size="sm"
@@ -367,6 +404,15 @@ export function TablesQrManager({
                 <Button type="button" size="sm" variant="outline" onClick={printA4Sheet}>
                   <Printer className="mr-1.5 h-3.5 w-3.5" />
                   Print
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => window.open(activeQr.fullUrl, "_blank")}
+                >
+                  <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
+                  Open Link
                 </Button>
               </div>
             </div>

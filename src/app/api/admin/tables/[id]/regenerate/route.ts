@@ -38,12 +38,13 @@ export async function POST(
       .from("restaurant_tables")
       .update({
         qr_token_hash: qrTokenHash,
+        raw_qr_token: rawToken,
         token_version: nextVersion,
         is_active: true,
       })
       .eq("id", existing.id)
       .select(
-        "id, restaurant_id, table_number, label, capacity, token_version, status, assigned_waiter_id, is_active, created_at, updated_at",
+        "id, restaurant_id, table_number, label, capacity, token_version, status, assigned_waiter_id, is_active, created_at, updated_at, raw_qr_token",
       )
       .single();
 

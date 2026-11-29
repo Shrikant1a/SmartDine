@@ -93,7 +93,7 @@ export async function getAdminTablesData(restaurantId: string) {
   const { data } = await admin
     .from("restaurant_tables")
     .select(
-      "id, restaurant_id, table_number, label, capacity, token_version, status, assigned_waiter_id, is_active, created_at, updated_at",
+      "id, restaurant_id, table_number, label, capacity, token_version, status, assigned_waiter_id, is_active, created_at, updated_at, raw_qr_token",
     )
     .eq("restaurant_id", restaurantId)
     .order("table_number", { ascending: true });

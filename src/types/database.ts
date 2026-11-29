@@ -49,6 +49,7 @@ export interface RestaurantTable {
   label: string | null;
   capacity: number;
   qr_token_hash: string;
+  raw_qr_token?: string | null;
   token_version: number;
   status: "available" | "occupied" | "reserved" | "inactive";
   assigned_waiter_id: string | null;

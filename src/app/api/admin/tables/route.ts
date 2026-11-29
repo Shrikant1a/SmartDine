@@ -44,11 +44,12 @@ export async function POST(request: NextRequest) {
         label: parsed.data.label || null,
         capacity: parsed.data.capacity,
         qr_token_hash: qrTokenHash,
+        raw_qr_token: rawToken,
         token_version: 1,
         is_active: true,
       })
       .select(
-        "id, restaurant_id, table_number, label, capacity, token_version, status, assigned_waiter_id, is_active, created_at, updated_at",
+        "id, restaurant_id, table_number, label, capacity, token_version, status, assigned_waiter_id, is_active, created_at, updated_at, raw_qr_token",
       )
       .single();
 
