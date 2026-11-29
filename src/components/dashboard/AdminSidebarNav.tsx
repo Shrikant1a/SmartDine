@@ -12,6 +12,7 @@ import {
   MessageSquareHeart,
   QrCode,
   Settings,
+  UserCheck,
   Users,
   Utensils,
 } from "lucide-react";
@@ -37,6 +38,7 @@ export function AdminSidebarNav({
     { href: "/admin/menu", label: t.menuItems, icon: Utensils, ownerOnly: false },
     { href: "/admin/categories", label: t.categories, icon: FolderTree, ownerOnly: false },
     { href: "/admin/tables", label: t.tablesQr, icon: QrCode, ownerOnly: false },
+    { href: "/admin/customers", label: t.customers, icon: UserCheck, ownerOnly: false },
     { href: "/admin/staff", label: t.staff, icon: Users, ownerOnly: false },
     { href: "/admin/reports", label: t.reports, icon: BarChart3, ownerOnly: false },
     { href: "/admin/feedback", label: t.feedback, icon: MessageSquareHeart, ownerOnly: false },

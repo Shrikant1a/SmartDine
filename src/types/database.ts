@@ -235,3 +235,61 @@ export interface AuditLog {
   ip_address: string | null;
   created_at: string;
 }
+
+export interface Customer {
+  id: string;
+  restaurant_id: string;
+  name: string;
+  phone: string;
+  birthday: string | null;
+  visits: number;
+  last_visit: string;
+  consent_marketing: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Reward {
+  id: string;
+  restaurant_id: string;
+  title: string;
+  description: string | null;
+  image_url: string | null;
+  type: "free_item" | "percent" | "flat";
+  value: number;
+  valid_days: number;
+  weight: number;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface LoyaltyProgram {
+  id: string;
+  restaurant_id: string;
+  stamps_required: number;
+  reward_id: string | null;
+  active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Stamp {
+  id: string;
+  customer_id: string;
+  bill_id: string | null;
+  created_at: string;
+}
+
+export interface CustomerReward {
+  id: string;
+  customer_id: string;
+  reward_id: string;
+  reward_code: string;
+  status: "unscratched" | "active" | "redeemed" | "expired";
+  expires_at: string;
+  redeemed_at: string | null;
+  redeemed_by: string | null;
+  created_at: string;
+  reward?: Reward;
+}

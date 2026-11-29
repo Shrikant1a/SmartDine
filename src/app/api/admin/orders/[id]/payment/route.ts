@@ -3,6 +3,7 @@ import { AuthorizationError, requireApiStaffPermission } from "@/lib/auth/sessio
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { uuidSchema } from "@/lib/validation/common";
 import { markPaymentPaidSchema } from "@/lib/validation/admin";
+import { recordLoyaltyStamp, removeLoyaltyStamp } from "@/services/loyalty-server";
 
 export async function PATCH(
   request: NextRequest,
@@ -35,7 +36,7 @@ export async function PATCH(
     const admin = createSupabaseAdminClient();
     const { data: order, error: fetchErr } = await admin
       .from("orders")
-      .select("id, payment_mode, payment_status")
+      .select("id, restaurant_id, payment_mode, payment_status, customer_name, customer_phone")
       .eq("id", parsedId.data)
       .eq("restaurant_id", session.staff.restaurant_id)
       .maybeSingle();
@@ -68,6 +69,26 @@ export async function PATCH(
 
     if (orderUpdErr || payUpdErr) {
       return NextResponse.json({ error: "Failed to update payment status" }, { status: 500 });
+    }
+
+    // Loyalty Stamps management
+    if (parsed.data.paymentStatus === "paid" && order.customer_phone) {
+      try {
+        await recordLoyaltyStamp({
+          restaurantId: order.restaurant_id,
+          customerPhone: order.customer_phone,
+          customerName: order.customer_name,
+          billId: order.id,
+        });
+      } catch (e) {
+        console.error("Loyalty stamp error:", e);
+      }
+    } else if (parsed.data.paymentStatus === "refunded") {
+      try {
+        await removeLoyaltyStamp(order.id);
+      } catch (e) {
+        console.error("Loyalty stamp remove error:", e);
+      }
     }
 
     await admin.from("audit_logs").insert({

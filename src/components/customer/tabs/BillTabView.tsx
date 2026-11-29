@@ -14,6 +14,8 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { formatINR } from "@/services/pricing";
 import { CUSTOMER_TRANSLATIONS, type Language } from "@/lib/i18n/customer";
+import { CustomerLoyaltyCard } from "@/components/loyalty/CustomerLoyaltyCard";
+import { ServicesBlock } from "@/components/loyalty/ServicesBlock";
 import type { Order, OrderItem } from "@/types/database";
 import { toast } from "sonner";
 
@@ -213,12 +215,17 @@ export function BillTabView({
           >
             {t.startNewOrder}
           </Button>
+
+          <div className="mt-8 w-full max-w-md space-y-4 text-left">
+            <CustomerLoyaltyCard lang={lang} />
+            <ServicesBlock lang={lang} />
+          </div>
         </div>
       );
     }
 
     return (
-      <div className="flex flex-col items-center justify-center py-16 text-center">
+      <div className="flex flex-col items-center justify-center py-10 text-center">
         <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-500/10 text-amber-600">
           <Receipt className="h-8 w-8" />
         </div>
@@ -233,6 +240,11 @@ export function BillTabView({
         >
           {t.backToMenu}
         </Button>
+
+        <div className="mt-8 w-full max-w-md space-y-4 text-left">
+          <CustomerLoyaltyCard lang={lang} />
+          <ServicesBlock lang={lang} />
+        </div>
       </div>
     );
   }
@@ -362,6 +374,15 @@ export function BillTabView({
           </Button>
         </div>
       )}
+
+      {/* Customer Loyalty Stamps, Scratch Card & Rewards */}
+      <CustomerLoyaltyCard
+        initialPhone={orders[0]?.customer_phone || null}
+        lang={lang}
+      />
+
+      {/* Restaurant Social Links & Directions Services Block */}
+      <ServicesBlock lang={lang} />
     </div>
   );
 }

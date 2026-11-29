@@ -9,6 +9,7 @@ export interface AdminTranslations {
   categories: string;
   tablesQr: string;
   staff: string;
+  customers: string;
   reports: string;
   feedback: string;
   settings: string;
@@ -129,6 +130,7 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     categories: "Categories",
     tablesQr: "Tables & QR",
     staff: "Staff",
+    customers: "Customers (CRM)",
     reports: "Reports",
     feedback: "Feedback",
     settings: "Settings",
@@ -247,6 +249,7 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     categories: "कॅटेगरी",
     tablesQr: "टेबल्स आणि QR",
     staff: "कर्मचारी",
+    customers: "ग्राहक (CRM)",
     reports: "अहवाल",
     feedback: "अभिप्राय",
     settings: "सेटिंग्ज",

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { verifyRazorpayWebhookSignature } from "@/lib/payments/razorpay";
+import { recordLoyaltyStamp } from "@/services/loyalty-server";
 
 interface RazorpayWebhookPayload {
   event?: string;
@@ -131,6 +132,26 @@ export async function POST(request: NextRequest) {
           .update({ payment_status: "paid" })
           .eq("id", paymentRow.order_id),
       ]);
+
+      // Record Loyalty stamp for customer on paid order
+      try {
+        const { data: ord } = await admin
+          .from("orders")
+          .select("id, restaurant_id, customer_phone, customer_name")
+          .eq("id", paymentRow.order_id)
+          .maybeSingle();
+
+        if (ord && ord.customer_phone) {
+          await recordLoyaltyStamp({
+            restaurantId: ord.restaurant_id,
+            customerPhone: ord.customer_phone,
+            customerName: ord.customer_name,
+            billId: ord.id,
+          });
+        }
+      } catch (e) {
+        console.error("Loyalty stamp webhook error:", e);
+      }
     } else if (eventName === "payment.failed") {
       if (paymentRow.status !== "paid") {
         await Promise.all([
