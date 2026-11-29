@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { AuthorizationError, requireApiStaffPermission } from "@/lib/auth/session";
+import { AuthorizationError, requireApiStaffPermission, requireStaffRole } from "@/lib/auth/session";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { uuidSchema } from "@/lib/validation/common";
 import { tableUpdateSchema } from "@/lib/validation/admin";
@@ -9,7 +9,6 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
-    const session = await requireApiStaffPermission("tables:manage");
     const { id } = await context.params;
     const parsedId = uuidSchema.safeParse(id);
     if (!parsedId.success) {
@@ -24,6 +23,16 @@ export async function PATCH(
         { status: 400 },
       );
     }
+
+    const isConfigUpdate =
+      parsed.data.tableNumber !== undefined ||
+      parsed.data.label !== undefined ||
+      parsed.data.capacity !== undefined ||
+      parsed.data.isActive !== undefined;
+
+    const session = isConfigUpdate
+      ? await requireApiStaffPermission("tables:manage")
+      : await requireStaffRole(["owner", "manager", "waiter"]);
 
     const updates: Record<string, unknown> = {};
     if (parsed.data.tableNumber !== undefined)

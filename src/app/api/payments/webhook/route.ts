@@ -133,11 +133,11 @@ export async function POST(request: NextRequest) {
           .eq("id", paymentRow.order_id),
       ]);
 
-      // Record Loyalty stamp for customer on paid order
+      // Record Loyalty stamp for customer on paid order and auto-free table
       try {
         const { data: ord } = await admin
           .from("orders")
-          .select("id, restaurant_id, customer_phone, customer_name")
+          .select("id, restaurant_id, table_id, customer_phone, customer_name")
           .eq("id", paymentRow.order_id)
           .maybeSingle();
 
@@ -149,8 +149,26 @@ export async function POST(request: NextRequest) {
             billId: ord.id,
           });
         }
+
+        if (ord?.table_id) {
+          const { data: remainingOrders } = await admin
+            .from("orders")
+            .select("id")
+            .eq("table_id", ord.table_id)
+            .neq("id", ord.id)
+            .neq("status", "cancelled")
+            .or("status.neq.served,payment_status.neq.paid")
+            .limit(1);
+
+          if (!remainingOrders || remainingOrders.length === 0) {
+            await admin
+              .from("restaurant_tables")
+              .update({ status: "available" })
+              .eq("id", ord.table_id);
+          }
+        }
       } catch (e) {
-        console.error("Loyalty stamp webhook error:", e);
+        console.error("Loyalty stamp & table release webhook error:", e);
       }
     } else if (eventName === "payment.failed") {
       if (paymentRow.status !== "paid") {

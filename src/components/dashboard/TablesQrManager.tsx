@@ -3,6 +3,7 @@
 import { useState } from "react";
 import QRCode from "qrcode";
 import {
+  CheckCircle2,
   Download,
   ExternalLink,
   Loader2,
@@ -169,6 +170,25 @@ export function TablesQrManager({
     toast.success(
       `Table ${tbl.table_number} ${data.table.is_active ? "activated" : "disabled"}`,
     );
+  }
+
+  async function markTableAvailable(tbl: TableRow) {
+    try {
+      const res = await fetch(`/api/admin/tables/${tbl.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "available" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Failed to update table status");
+        return;
+      }
+      setTables((prev) => prev.map((t) => (t.id === tbl.id ? data.table : t)));
+      toast.success(`Table ${tbl.table_number} marked as Available`);
+    } catch {
+      toast.error("Failed to update table status");
+    }
   }
 
   async function handleDeleteTable(tbl: TableRow) {
@@ -367,6 +387,19 @@ export function TablesQrManager({
                     )}
                     Rotate QR
                   </Button>
+                  {tbl.status === "occupied" ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700 dark:text-emerald-400 gap-1.5"
+                      onClick={() => void markTableAvailable(tbl)}
+                      title={`Table ${tbl.table_number} उपलब्ध करा / Clear Table`}
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                      Mark Available
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     size="sm"

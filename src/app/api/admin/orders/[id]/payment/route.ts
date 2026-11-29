@@ -36,7 +36,7 @@ export async function PATCH(
     const admin = createSupabaseAdminClient();
     const { data: order, error: fetchErr } = await admin
       .from("orders")
-      .select("id, restaurant_id, payment_mode, payment_status, customer_name, customer_phone")
+      .select("id, restaurant_id, table_id, payment_mode, payment_status, customer_name, customer_phone")
       .eq("id", parsedId.data)
       .eq("restaurant_id", session.staff.restaurant_id)
       .maybeSingle();
@@ -69,6 +69,29 @@ export async function PATCH(
 
     if (orderUpdErr || payUpdErr) {
       return NextResponse.json({ error: "Failed to update payment status" }, { status: 500 });
+    }
+
+    // Auto-free table if order is paid and no other active/unpaid orders remain on this table
+    if (parsed.data.paymentStatus === "paid" && order.table_id) {
+      try {
+        const { data: remainingOrders } = await admin
+          .from("orders")
+          .select("id")
+          .eq("table_id", order.table_id)
+          .neq("id", order.id)
+          .neq("status", "cancelled")
+          .or("status.neq.served,payment_status.neq.paid")
+          .limit(1);
+
+        if (!remainingOrders || remainingOrders.length === 0) {
+          await admin
+            .from("restaurant_tables")
+            .update({ status: "available" })
+            .eq("id", order.table_id);
+        }
+      } catch (err) {
+        console.error("Auto table release error:", err);
+      }
     }
 
     // Loyalty Stamps management

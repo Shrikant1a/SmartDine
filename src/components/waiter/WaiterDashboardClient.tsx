@@ -230,6 +230,25 @@ export function WaiterDashboardClient({
     await refresh();
   }
 
+  async function markTableAvailable(tableId: string, tableNumber: string) {
+    try {
+      const res = await fetch(`/api/admin/tables/${tableId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: "available" }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not clear table");
+        return;
+      }
+      setTables((prev) => prev.map((t) => (t.id === tableId ? data.table : t)));
+      toast.success(`Table ${tableNumber} marked available`);
+    } catch {
+      toast.error("Could not clear table");
+    }
+  }
+
   const readyToServe = useMemo(
     () => orders.filter((o) => o.status === "ready"),
     [orders],
@@ -469,19 +488,34 @@ export function WaiterDashboardClient({
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {tables.map((t) => (
-            <div key={t.id} className="rounded-lg border p-3">
-              <div className="flex items-center justify-between">
-                <span className="font-bold">Table {t.table_number}</span>
-                <Badge
-                  variant={t.status === "occupied" ? "default" : "outline"}
-                  className="capitalize text-[11px]"
-                >
-                  {t.status}
-                </Badge>
+            <div key={t.id} className="rounded-lg border p-3 flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="font-bold">Table {t.table_number}</span>
+                  <Badge
+                    variant={t.status === "occupied" ? "default" : "outline"}
+                    className="capitalize text-[11px]"
+                  >
+                    {t.status}
+                  </Badge>
+                </div>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {t.label || `${t.capacity} seats`}
+                </p>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                {t.label || `${t.capacity} seats`}
-              </p>
+              {t.status === "occupied" ? (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  onClick={() => void markTableAvailable(t.id, t.table_number)}
+                  className="mt-2.5 h-7 text-xs border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 hover:text-emerald-700"
+                  title={`Table ${t.table_number} रिकामे करा / Mark Available`}
+                >
+                  <Check className="mr-1 h-3 w-3 text-emerald-600" />
+                  Clear Table
+                </Button>
+              ) : null}
             </div>
           ))}
         </CardContent>
