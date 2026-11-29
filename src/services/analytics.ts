@@ -24,6 +24,13 @@ export interface PaymentSplitStat {
 export interface DashboardAnalytics {
   todaySales: number;
   todayOrders: number;
+  todayTotalOrders: number;
+  todayPendingOrders: number;
+  todayCompletedOrders: number;
+  todayCancelledOrders: number;
+  todayAverageOrderValue: number;
+  todayPaidAmount: number;
+  todayPendingPaymentAmount: number;
   totalOrders: number;
   pendingOrders: number;
   completedOrders: number;
@@ -66,6 +73,15 @@ export function computeDashboardAnalytics(
 
   let todaySales = 0;
   let todayOrders = 0;
+  let todayTotalOrders = 0;
+  let todayPendingOrders = 0;
+  let todayCompletedOrders = 0;
+  let todayCancelledOrders = 0;
+  let todayPaidAmount = 0;
+  let todayPendingPaymentAmount = 0;
+  let todayNonCancelledRevenue = 0;
+  let todayNonCancelledCount = 0;
+
   let pendingOrders = 0;
   let completedOrders = 0;
   let cancelledOrders = 0;
@@ -94,9 +110,17 @@ export function computeDashboardAnalytics(
   for (const order of orders) {
     const amount = Number(order.total_amount) || 0;
     const dateKey = toIstDateKey(order.created_at);
+    const isToday = dateKey === todayKey;
+
+    if (isToday) {
+      todayTotalOrders += 1;
+    }
 
     if (order.status === "cancelled") {
       cancelledOrders += 1;
+      if (isToday) {
+        todayCancelledOrders += 1;
+      }
       continue;
     }
 
@@ -104,21 +128,35 @@ export function computeDashboardAnalytics(
     nonCancelledCount += 1;
     nonCancelledRevenue += amount;
 
+    if (isToday) {
+      todayNonCancelledCount += 1;
+      todayNonCancelledRevenue += amount;
+      todaySales += amount;
+      todayOrders += 1;
+    }
+
     if (order.status === "served") {
       completedOrders += 1;
+      if (isToday) {
+        todayCompletedOrders += 1;
+      }
     } else {
       pendingOrders += 1;
+      if (isToday) {
+        todayPendingOrders += 1;
+      }
     }
 
     if (order.payment_status === "paid") {
       paidAmount += amount;
+      if (isToday) {
+        todayPaidAmount += amount;
+      }
     } else if (order.payment_status === "pending") {
       pendingPaymentAmount += amount;
-    }
-
-    if (dateKey === todayKey) {
-      todayOrders += 1;
-      todaySales += amount;
+      if (isToday) {
+        todayPendingPaymentAmount += amount;
+      }
     }
 
     const existingDay = dailyMap.get(dateKey) ?? { revenue: 0, orders: 0 };
@@ -203,6 +241,16 @@ export function computeDashboardAnalytics(
   return {
     todaySales: roundCurrency(todaySales),
     todayOrders,
+    todayTotalOrders,
+    todayPendingOrders,
+    todayCompletedOrders,
+    todayCancelledOrders,
+    todayAverageOrderValue:
+      todayNonCancelledCount > 0
+        ? roundCurrency(todayNonCancelledRevenue / todayNonCancelledCount)
+        : 0,
+    todayPaidAmount: roundCurrency(todayPaidAmount),
+    todayPendingPaymentAmount: roundCurrency(todayPendingPaymentAmount),
     totalOrders: orders.length,
     pendingOrders,
     completedOrders,

@@ -20,6 +20,13 @@ export interface AdminTranslations {
   dashboardOverview: string;
   dashboardDesc: string;
   todaySales: string;
+  todayOrdersTitle: string;
+  todayPendingOrders: string;
+  todayCompletedOrders: string;
+  todayAvgOrderValue: string;
+  todayCancelled: string;
+  todayServed: string;
+  todayPaid: string;
   totalOrders30d: string;
   pendingOrders: string;
   completedOrders: string;
@@ -141,6 +148,13 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     dashboardOverview: "Dashboard Overview",
     dashboardDesc: "Live sales, order counts, popular dishes, and payment summary from PostgreSQL.",
     todaySales: "Today's Sales",
+    todayOrdersTitle: "Today's Orders",
+    todayPendingOrders: "Today's Pending Orders",
+    todayCompletedOrders: "Today's Completed Orders",
+    todayAvgOrderValue: "Today's Avg Order Value",
+    todayCancelled: "cancelled today",
+    todayServed: "Served today",
+    todayPaid: "Today's Paid",
     totalOrders30d: "Total Orders (30d)",
     pendingOrders: "Pending Orders",
     completedOrders: "Completed Orders",
@@ -260,6 +274,13 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     dashboardOverview: "डॅशबोर्ड सारांश",
     dashboardDesc: "थेट विक्री, ऑर्डर संख्या, लोकप्रिय पदार्थ आणि पेमेंट सारांश.",
     todaySales: "आजची विक्री",
+    todayOrdersTitle: "आजच्या ऑर्डर्स",
+    todayPendingOrders: "आजच्या प्रलंबित ऑर्डर्स",
+    todayCompletedOrders: "आजच्या पूर्ण ऑर्डर्स",
+    todayAvgOrderValue: "आजचे सरासरी मूल्य",
+    todayCancelled: "आज रद्द",
+    todayServed: "आज सर्व्ह केलेल्या",
+    todayPaid: "आजचे भरलेले",
     totalOrders30d: "एकूण ऑर्डर्स (३० दिवस)",
     pendingOrders: "प्रलंबित ऑर्डर्स",
     completedOrders: "पूर्ण झालेल्या ऑर्डर्स",

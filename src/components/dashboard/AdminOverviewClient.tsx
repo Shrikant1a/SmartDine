@@ -18,24 +18,24 @@ export function AdminOverviewClient({ analytics }: { analytics: DashboardAnalyti
       sub: `${analytics.todayOrders} ${t.ordersToday}`,
     },
     {
-      label: t.totalOrders30d,
-      value: String(analytics.totalOrders),
-      sub: `${analytics.cancelledOrders} ${t.cancelled}`,
+      label: t.todayOrdersTitle,
+      value: String(analytics.todayTotalOrders),
+      sub: `${analytics.todayCancelledOrders} ${t.todayCancelled}`,
     },
     {
-      label: t.pendingOrders,
-      value: String(analytics.pendingOrders),
+      label: t.todayPendingOrders,
+      value: String(analytics.todayPendingOrders),
       sub: t.activeKitchenReady,
     },
     {
-      label: t.completedOrders,
-      value: String(analytics.completedOrders),
-      sub: t.servedToGuests,
+      label: t.todayCompletedOrders,
+      value: String(analytics.todayCompletedOrders),
+      sub: t.todayServed,
     },
     {
-      label: t.avgOrderValue,
-      value: formatINR(analytics.averageOrderValue),
-      sub: `${t.paid}: ${formatINR(analytics.paidAmount)}`,
+      label: t.todayAvgOrderValue,
+      value: formatINR(analytics.todayAverageOrderValue),
+      sub: `${t.todayPaid}: ${formatINR(analytics.todayPaidAmount)}`,
     },
   ];
 

@@ -122,6 +122,13 @@ describe("Admin analytics & CSV export", () => {
 
     expect(res.todaySales).toBe(630);
     expect(res.todayOrders).toBe(2);
+    expect(res.todayTotalOrders).toBe(3);
+    expect(res.todayPendingOrders).toBe(1);
+    expect(res.todayCompletedOrders).toBe(1);
+    expect(res.todayCancelledOrders).toBe(1);
+    expect(res.todayAverageOrderValue).toBe(315);
+    expect(res.todayPaidAmount).toBe(420);
+    expect(res.todayPendingPaymentAmount).toBe(210);
     expect(res.totalOrders).toBe(3);
     expect(res.completedOrders).toBe(1);
     expect(res.pendingOrders).toBe(1);
@@ -132,6 +139,35 @@ describe("Admin analytics & CSV export", () => {
     expect(res.popularItems).toEqual([
       { name: "Paneer Pizza", quantity: 2, revenue: 400 },
     ]);
+  });
+
+  it("strictly separates today daily metrics from historical 30-day orders", () => {
+    // Add an order from yesterday
+    const pastOrder: Order = {
+      ...SAMPLE_ORDERS[0],
+      id: "o_past",
+      created_at: "2026-11-24T12:00:00+05:30",
+      total_amount: 1000,
+      payment_status: "paid",
+      status: "served",
+    };
+
+    const res = computeDashboardAnalytics([...SAMPLE_ORDERS, pastOrder], SAMPLE_ITEMS, NOW);
+
+    // 30d total metrics include pastOrder
+    expect(res.totalOrders).toBe(4);
+    expect(res.completedOrders).toBe(2);
+    expect(res.paidAmount).toBe(1420);
+
+    // Today metrics strictly reflect only 2026-11-25 orders
+    expect(res.todaySales).toBe(630);
+    expect(res.todayOrders).toBe(2);
+    expect(res.todayTotalOrders).toBe(3);
+    expect(res.todayPendingOrders).toBe(1);
+    expect(res.todayCompletedOrders).toBe(1);
+    expect(res.todayCancelledOrders).toBe(1);
+    expect(res.todayAverageOrderValue).toBe(315);
+    expect(res.todayPaidAmount).toBe(420);
   });
 
   it("escapes CSV cells and prevents spreadsheet formula injection", () => {
