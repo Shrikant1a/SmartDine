@@ -12,7 +12,7 @@ import { toast } from "sonner";
 export function BootstrapForm() {
   const router = useRouter();
   const [bootstrapSecret, setBootstrapSecret] = useState("");
-  const [restaurantName, setRestaurantName] = useState("SmartDine Bistro");
+  const [restaurantName, setRestaurantName] = useState("Shri Hotel");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

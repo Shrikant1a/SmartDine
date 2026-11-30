@@ -18,7 +18,7 @@ interface ServicesBlockProps {
 }
 
 export function ServicesBlock({
-  restaurantName = "SmartDine Bistro",
+  restaurantName = "Shri Hotel",
   lang = "en",
   className = "",
 }: ServicesBlockProps) {
