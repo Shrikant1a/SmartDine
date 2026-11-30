@@ -3,6 +3,8 @@ import { Settings } from "lucide-react";
 import { requireStaffRole } from "@/lib/auth/session";
 import { getAdminRestaurantSettings } from "@/services/admin-server";
 import { SettingsManager } from "@/components/dashboard/SettingsManager";
+import { OwnerPasswordCard } from "@/components/dashboard/OwnerPasswordCard";
+import { isWhatsAppConfigured } from "@/lib/whatsapp/client";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { PageShellSkeleton } from "@/components/shared/PageShellSkeleton";
 
@@ -22,7 +24,21 @@ async function OwnerSettingsContent() {
     );
   }
 
-  return <SettingsManager restaurant={restaurant} />;
+  return (
+    <div className="space-y-6">
+      <SettingsManager restaurant={restaurant} />
+      <OwnerPasswordCard
+        ownerEmail={session.email}
+        ownerPhone={
+          session.staff.phone ??
+          restaurant.owner_whatsapp ??
+          restaurant.phone ??
+          null
+        }
+        whatsappConfigured={isWhatsAppConfigured()}
+      />
+    </div>
+  );
 }
 
 export default function AdminSettingsPage() {
