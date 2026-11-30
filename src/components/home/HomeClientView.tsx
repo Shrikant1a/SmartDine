@@ -304,48 +304,8 @@ export function HomeClientView({
             </div>
           </section>
 
-          {/* Section: 8 Core Capabilities */}
-          <section id="capabilities" className="space-y-6 pt-4 scroll-mt-20">
-            <div className="text-center max-w-2xl mx-auto space-y-2">
-              <Badge variant="outline" className="border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-400 font-semibold">
-                {lang === "mr" ? "प्लॅटफॉर्म वैशिष्ट्ये" : "Restivo Capabilities"}
-              </Badge>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                {lang === "mr" ? "रेस्टॉरंटसाठी संपूर्ण नियंत्रण" : "Everything You Need to Run Your Restaurant"}
-              </h2>
-              <p className="text-sm text-muted-foreground">
-                {lang === "mr"
-                  ? "ग्राहकांच्या ऑर्डरिंगपासून किचन व व्यवस्थापनापर्यंत प्रत्येक काम सुलभ आणि स्वयंचलित."
-                  : "From contactless customer ordering to kitchen workflows and analytics, unified under one roof."}
-              </p>
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {capabilities.map((cap, i) => {
-                const IconComponent = cap.icon;
-                return (
-                  <Card key={i} className="hover:border-teal-500/40 hover:shadow-md transition-all">
-                    <CardHeader className="pb-2">
-                      <div className={`mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl border ${cap.color}`}>
-                        <IconComponent className="h-5 w-5" />
-                      </div>
-                      <CardTitle className="text-sm sm:text-base font-bold">
-                        {cap.title}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <CardDescription className="text-xs leading-relaxed">
-                        {cap.description}
-                      </CardDescription>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          </section>
-
           {/* Quick Access Portals */}
-          <section className="space-y-4 pt-4">
+          <section className="space-y-4 pt-2">
             <div className="space-y-1">
               <h2 className="text-xl font-bold tracking-tight">
                 {lang === "mr" ? "थेट ऑपरेशन्स आणि पोर्टल्स" : "Live Portals & Access Points"}
@@ -433,6 +393,46 @@ export function HomeClientView({
                   </Link>
                 </CardContent>
               </Card>
+            </div>
+          </section>
+
+          {/* Section: 8 Core Capabilities */}
+          <section id="capabilities" className="space-y-6 pt-4 scroll-mt-20">
+            <div className="text-center max-w-2xl mx-auto space-y-2">
+              <Badge variant="outline" className="border-teal-500/30 bg-teal-500/10 text-teal-700 dark:text-teal-400 font-semibold">
+                {lang === "mr" ? "प्लॅटफॉर्म वैशिष्ट्ये" : "Restivo Capabilities"}
+              </Badge>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                {lang === "mr" ? "रेस्टॉरंटसाठी संपूर्ण नियंत्रण" : "Everything You Need to Run Your Restaurant"}
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                {lang === "mr"
+                  ? "ग्राहकांच्या ऑर्डरिंगपासून किचन व व्यवस्थापनापर्यंत प्रत्येक काम सुलभ आणि स्वयंचलित."
+                  : "From contactless customer ordering to kitchen workflows and analytics, unified under one roof."}
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {capabilities.map((cap, i) => {
+                const IconComponent = cap.icon;
+                return (
+                  <Card key={i} className="hover:border-teal-500/40 hover:shadow-md transition-all">
+                    <CardHeader className="pb-2">
+                      <div className={`mb-2.5 flex h-10 w-10 items-center justify-center rounded-xl border ${cap.color}`}>
+                        <IconComponent className="h-5 w-5" />
+                      </div>
+                      <CardTitle className="text-sm sm:text-base font-bold">
+                        {cap.title}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <CardDescription className="text-xs leading-relaxed">
+                        {cap.description}
+                      </CardDescription>
+                    </CardContent>
+                  </Card>
+                );
+              })}
             </div>
           </section>
 
