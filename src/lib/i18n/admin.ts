@@ -17,6 +17,12 @@ export interface AdminTranslations {
   restaurantConsole: string;
   liveConsole: string;
   refresh: string;
+  notifications: string;
+  activeLast20Min: string;
+  clearAll: string;
+  noNotifications: string;
+  noNotificationsSub: string;
+  expiresIn: string;
   signOut: string;
   dashboardOverview: string;
   dashboardDesc: string;
@@ -151,6 +157,12 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     liveConsole: "Live Restaurant Console",
     signOut: "Sign Out",
     refresh: "Refresh",
+    notifications: "Notifications",
+    activeLast20Min: "Last 20 minutes",
+    clearAll: "Clear All",
+    noNotifications: "No notifications in the last 20 minutes",
+    noNotificationsSub: "New orders and service requests will appear here automatically.",
+    expiresIn: "expires in",
     dashboardOverview: "Dashboard Overview",
     dashboardDesc: "Live sales, order counts, popular dishes, and payment summary from PostgreSQL.",
     todaySales: "Today's Sales",
@@ -282,6 +294,12 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     liveConsole: "थेट रेस्टॉरंट कन्सोल",
     signOut: "बाहेर पडा",
     refresh: "रिफ्रेश करा",
+    notifications: "सूचना",
+    activeLast20Min: "मागील २० मिनिटे",
+    clearAll: "सर्व साफ करा",
+    noNotifications: "मागील २० मिनिटांत कोणतीही सूचना नाही",
+    noNotificationsSub: "नवीन ऑर्डर्स आणि टेबल सेवा विनंत्या येथे आपोआप दिसतील.",
+    expiresIn: "उरलेली वेळ",
     dashboardOverview: "डॅशबोर्ड सारांश",
     dashboardDesc: "थेट विक्री, ऑर्डर संख्या, लोकप्रिय पदार्थ आणि पेमेंट सारांश.",
     todaySales: "आजची विक्री",

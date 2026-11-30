@@ -7,6 +7,7 @@ import { RoleBadge } from "@/components/shared/RoleBadge";
 import { StaffSignOutButton } from "@/components/shared/StaffSignOutButton";
 import { AdminSidebarNav } from "@/components/dashboard/AdminSidebarNav";
 import { AdminLiveAlertListener } from "@/components/dashboard/AdminLiveAlertListener";
+import { AdminNotificationBell } from "@/components/dashboard/AdminNotificationBell";
 import { AdminHeaderTitle } from "@/components/dashboard/AdminHeaderTitle";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
@@ -50,7 +51,8 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-2">
             <AdminHeaderTitle />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <AdminNotificationBell restaurantId={session.staff.restaurant_id} />
             <ThemeToggle variant="pill" />
             <LanguageSwitcher variant="pill" />
             <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
@@ -63,7 +65,8 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
               <span className="font-semibold text-sm">SmartDine Admin</span>
               <RoleBadge role={session.staff.role} />
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
+              <AdminNotificationBell restaurantId={session.staff.restaurant_id} />
               <ThemeToggle variant="compact" />
               <LanguageSwitcher variant="compact" />
               <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
