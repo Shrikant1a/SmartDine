@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 import {
@@ -22,12 +23,19 @@ import { cn } from "@/lib/utils";
 import { RestivoLogo } from "@/components/shared/RestivoLogo";
 import { useLanguage } from "@/hooks/useLanguage";
 
+const emptySubscribe = () => () => {};
+
 interface HomeMobileDrawerProps {
   hotelName: string;
 }
 
 export function HomeMobileDrawer({ hotelName }: HomeMobileDrawerProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const { resolvedTheme, setTheme } = useTheme();
   const { lang, setLang } = useLanguage();
 
@@ -112,27 +120,31 @@ export function HomeMobileDrawer({ hotelName }: HomeMobileDrawerProps) {
         <Menu className="h-5 w-5" />
       </button>
 
-      {/* Backdrop Overlay */}
-      <div
-        className={cn(
-          "fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity duration-300 md:hidden",
-          isOpen ? "opacity-100" : "pointer-events-none opacity-0"
-        )}
-        onClick={() => setIsOpen(false)}
-        aria-hidden="true"
-      />
+      {/* Portal drawer to document.body so parent header backdrop-blur never clips fixed positioning */}
+      {isMounted &&
+        createPortal(
+          <>
+            {/* Backdrop Overlay */}
+            <div
+              className={cn(
+                "fixed inset-0 z-40 bg-black/60 backdrop-blur-xs transition-opacity duration-300 md:hidden",
+                isOpen ? "opacity-100" : "pointer-events-none opacity-0"
+              )}
+              onClick={() => setIsOpen(false)}
+              aria-hidden="true"
+            />
 
-      {/* Slide-in Left Drawer */}
-      <aside
-        id="home-mobile-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Restivo Navigation Drawer"
-        className={cn(
-          "fixed inset-y-0 left-0 z-50 flex h-full w-[280px] max-w-[85vw] flex-col border-r border-border bg-card text-card-foreground shadow-2xl transition-transform duration-300 ease-in-out md:hidden",
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        )}
-      >
+            {/* Slide-in Left Drawer */}
+            <aside
+              id="home-mobile-drawer"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Restivo Navigation Drawer"
+              className={cn(
+                "fixed inset-y-0 left-0 z-50 flex h-[100dvh] w-[280px] max-w-[85vw] flex-col border-r border-border bg-card text-card-foreground shadow-2xl transition-transform duration-300 ease-in-out md:hidden",
+                isOpen ? "translate-x-0" : "-translate-x-full"
+              )}
+            >
         {/* Drawer Header */}
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
           <Link
@@ -315,6 +327,9 @@ export function HomeMobileDrawer({ hotelName }: HomeMobileDrawerProps) {
           </div>
         </div>
       </aside>
+          </>,
+          document.body
+        )}
     </>
   );
 }
