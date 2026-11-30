@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, UserPlus } from "lucide-react";
+import { Loader2, Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +32,7 @@ export function StaffManager({
   const [role, setRole] = useState<StaffRole>("waiter");
   const [password, setPassword] = useState("");
   const [creating, setCreating] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
@@ -74,6 +75,34 @@ export function StaffManager({
     }
     setStaff((prev) => prev.map((s) => (s.id === member.id ? data.staff : s)));
     toast.success(`Updated ${member.name}`);
+  }
+
+  async function deleteMember(member: StaffMember) {
+    if (member.role === "owner" || member.id === currentStaffId) {
+      return;
+    }
+    const confirmed = window.confirm(
+      `Delete ${member.name} (${member.role})? This will permanently remove their staff profile and login access.`,
+    );
+    if (!confirmed) return;
+
+    setDeletingId(member.id);
+    try {
+      const res = await fetch(`/api/admin/staff/${member.id}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast.error(data.error || "Could not delete staff member");
+        return;
+      }
+      setStaff((prev) => prev.filter((s) => s.id !== member.id));
+      toast.success(`Deleted ${member.name}`);
+    } catch {
+      toast.error("Network error while deleting staff member");
+    } finally {
+      setDeletingId(null);
+    }
   }
 
   return (
@@ -211,6 +240,24 @@ export function StaffManager({
                   >
                     {member.is_active ? "Deactivate" : "Activate"}
                   </Button>
+                  {member.role !== "owner" && member.id !== currentStaffId ? (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      disabled={deletingId === member.id}
+                      onClick={() => void deleteMember(member)}
+                      title={`Delete ${member.name}`}
+                      className="border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900/50 dark:text-red-400 dark:hover:bg-red-950/40"
+                    >
+                      {deletingId === member.id ? (
+                        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                      )}
+                      Delete
+                    </Button>
+                  ) : null}
                 </div>
               ) : null}
             </div>

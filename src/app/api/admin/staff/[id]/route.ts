@@ -94,3 +94,78 @@ export async function PATCH(
     return NextResponse.json({ error: "Failed to update staff member" }, { status: 500 });
   }
 }
+
+export async function DELETE(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  try {
+    const session = await requireApiStaffPermission("staff:manage");
+    const { id } = await context.params;
+    const parsedId = uuidSchema.safeParse(id);
+    if (!parsedId.success) {
+      return NextResponse.json({ error: "Invalid staff ID" }, { status: 400 });
+    }
+
+    const admin = createSupabaseAdminClient();
+    const { data: target, error: fetchErr } = await admin
+      .from("staff")
+      .select("*")
+      .eq("id", parsedId.data)
+      .eq("restaurant_id", session.staff.restaurant_id)
+      .maybeSingle();
+
+    if (fetchErr || !target) {
+      return NextResponse.json({ error: "Staff member not found" }, { status: 404 });
+    }
+
+    if (target.role === "owner" || target.id === session.staff.id) {
+      return NextResponse.json(
+        { error: "Owner accounts cannot be deleted." },
+        { status: 403 },
+      );
+    }
+
+    const { error: delErr } = await admin
+      .from("staff")
+      .delete()
+      .eq("id", target.id)
+      .eq("restaurant_id", session.staff.restaurant_id);
+
+    if (delErr) {
+      return NextResponse.json(
+        { error: "Failed to delete staff member" },
+        { status: 500 },
+      );
+    }
+
+    if (target.user_id) {
+      await admin.auth.admin.deleteUser(target.user_id).catch(() => null);
+    }
+
+    await admin.from("audit_logs").insert({
+      restaurant_id: session.staff.restaurant_id,
+      staff_id: session.staff.id,
+      actor_role: session.staff.role,
+      action: "staff.delete",
+      entity_type: "staff",
+      entity_id: target.id,
+      old_values: {
+        name: target.name,
+        email: target.email,
+        role: target.role,
+      },
+      new_values: null,
+    });
+
+    return NextResponse.json({ ok: true, deletedId: target.id });
+  } catch (err) {
+    if (err instanceof AuthorizationError) {
+      return NextResponse.json({ error: err.message }, { status: err.statusCode });
+    }
+    return NextResponse.json(
+      { error: "Failed to delete staff member" },
+      { status: 500 },
+    );
+  }
+}
