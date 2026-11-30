@@ -18,7 +18,7 @@ import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 import { FoodDetailDialog } from "@/components/customer/FoodDetailDialog";
 import { CustomerBottomNav, type CustomerTab } from "@/components/customer/CustomerBottomNav";
 import { CustomerMenuSplash } from "@/components/customer/CustomerMenuSplash";
-import { WelcomeVoiceButton } from "@/components/customer/WelcomeVoiceButton";
+import { useWelcomeVoiceNote } from "@/hooks/useWelcomeVoiceNote";
 import { CartTabView } from "@/components/customer/tabs/CartTabView";
 import { TrackTabView } from "@/components/customer/tabs/TrackTabView";
 import { BillTabView } from "@/components/customer/tabs/BillTabView";
@@ -56,6 +56,9 @@ export function CustomerMenuView({
   // Atomic selectors from Zustand store
   const setTableContext = useCartStore((s) => s.setTableContext);
   const addItem = useCartStore((s) => s.addItem);
+
+  // Keep welcome voice note active in background without displaying the button
+  useWelcomeVoiceNote();
 
   // Set table context and ensure session cookie in the background
   useEffect(() => {
@@ -157,7 +160,6 @@ export function CustomerMenuView({
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
             <CallWaiterButton tableNumber={table.table_number} />
             <WifiDialogButton />
-            <WelcomeVoiceButton lang={lang} />
           </div>
         </CardContent>
       </Card>
