@@ -318,7 +318,10 @@ export function buildOrdersCsvReport(
   return [headers.map(escapeCsvCell).join(","), ...rows].join("\n");
 }
 
-export function buildDailySummaryCsvReport(orders: Order[]): string {
+export function buildDailySummaryCsvReport(
+  orders: Order[],
+  referenceNow = new Date(),
+): string {
   const dayMap = new Map<
     string,
     {
@@ -335,22 +338,105 @@ export function buildDailySummaryCsvReport(orders: Order[]): string {
     }
   >();
 
+  // Determine today in Asia/Kolkata
+  const todayStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(referenceNow);
+
+  // Determine earliest date to populate
+  let earliestDate = todayStr;
   for (const order of orders) {
-    let dateStr = "";
-    let dayOfWeek = "";
+    if (!order.created_at) continue;
     try {
-      const d = new Date(order.created_at);
-      dateStr = d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
-      dayOfWeek = d.toLocaleDateString("en-US", {
+      const dStr = new Intl.DateTimeFormat("en-CA", {
         timeZone: "Asia/Kolkata",
-        weekday: "long",
-      });
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(order.created_at));
+      if (dStr < earliestDate) {
+        earliestDate = dStr;
+      }
     } catch {
-      dateStr = order.created_at ? order.created_at.slice(0, 10) : "Unknown";
-      dayOfWeek = "";
+      // ignore
+    }
+  }
+
+  // Pre-fill at least the last 30 days so every calendar day is automatically present
+  const thirtyDaysAgo = new Date(referenceNow.getTime() - 30 * 86_400_000);
+  const thirtyDaysAgoStr = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(thirtyDaysAgo);
+
+  if (thirtyDaysAgoStr < earliestDate) {
+    earliestDate = thirtyDaysAgoStr;
+  }
+
+  // Iterate day by day from earliestDate to todayStr (UTC midnight steps avoid DST drift)
+  const [startY, startM, startD] = earliestDate.split("-").map(Number);
+  const [endY, endM, endD] = todayStr.split("-").map(Number);
+
+  const cur = new Date(Date.UTC(startY, startM - 1, startD));
+  const end = new Date(Date.UTC(endY, endM - 1, endD));
+
+  while (cur <= end) {
+    const yyyy = cur.getUTCFullYear();
+    const mm = String(cur.getUTCMonth() + 1).padStart(2, "0");
+    const dd = String(cur.getUTCDate()).padStart(2, "0");
+    const dStr = `${yyyy}-${mm}-${dd}`;
+
+    const dayOfWeek = new Intl.DateTimeFormat("en-US", {
+      timeZone: "UTC",
+      weekday: "long",
+    }).format(cur);
+
+    dayMap.set(dStr, {
+      date: dStr,
+      dayOfWeek,
+      totalSales: 0,
+      completedOrders: 0,
+      pendingOrders: 0,
+      cancelledOrders: 0,
+      totalOrders: 0,
+      paidAmount: 0,
+      pendingPaymentAmount: 0,
+      nonCancelledCount: 0,
+    });
+
+    cur.setUTCDate(cur.getUTCDate() + 1);
+  }
+
+  for (const order of orders) {
+    if (!order.created_at) continue;
+    let dateStr = "";
+    try {
+      dateStr = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date(order.created_at));
+    } catch {
+      dateStr = order.created_at.slice(0, 10);
     }
 
     if (!dayMap.has(dateStr)) {
+      let dayOfWeek = "";
+      try {
+        dayOfWeek = new Intl.DateTimeFormat("en-US", {
+          timeZone: "Asia/Kolkata",
+          weekday: "long",
+        }).format(new Date(order.created_at));
+      } catch {
+        dayOfWeek = "";
+      }
+
       dayMap.set(dateStr, {
         date: dateStr,
         dayOfWeek,
@@ -395,8 +481,8 @@ export function buildDailySummaryCsvReport(orders: Order[]): string {
   const sortedDates = Array.from(dayMap.keys()).sort((a, b) => b.localeCompare(a));
 
   const headers = [
-    "Date",
-    "Day",
+    "Date (DD-MM-YYYY)",
+    "Day of Week",
     "Total Sales (INR)",
     "Completed Orders",
     "Pending Orders",
@@ -411,8 +497,12 @@ export function buildDailySummaryCsvReport(orders: Order[]): string {
     const e = dayMap.get(dateKey)!;
     const aov = e.nonCancelledCount > 0 ? e.totalSales / e.nonCancelledCount : 0;
 
+    // Format date as DD-MM-YYYY so it fits column width and matches Indian standard
+    const [y, m, d] = dateKey.split("-");
+    const displayDate = y && m && d ? `${d}-${m}-${y}` : dateKey;
+
     return [
-      e.date,
+      displayDate,
       e.dayOfWeek,
       e.totalSales.toFixed(2),
       e.completedOrders,
@@ -427,7 +517,7 @@ export function buildDailySummaryCsvReport(orders: Order[]): string {
       .join(",");
   });
 
-  // Prepend UTF-8 BOM so Excel opens accents and numbers cleanly
+  // Prepend UTF-8 BOM so Excel opens accents, currency, and dates cleanly without ######
   const BOM = "\uFEFF";
   return BOM + [headers.map(escapeCsvCell).join(","), ...rows].join("\r\n");
 }

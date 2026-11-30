@@ -182,12 +182,16 @@ describe("Admin analytics & CSV export", () => {
   });
 
   it("builds daily summary excel/csv report with complete day-wise metrics", () => {
-    const csv = buildDailySummaryCsvReport(SAMPLE_ORDERS);
-    expect(csv).toContain("Date,Day,Total Sales (INR),Completed Orders,Pending Orders,Cancelled Orders,Total Orders");
+    const csv = buildDailySummaryCsvReport(SAMPLE_ORDERS, NOW);
+    expect(csv).toContain("Date (DD-MM-YYYY),Day of Week,Total Sales (INR),Completed Orders,Pending Orders,Cancelled Orders,Total Orders");
     // On 2026-11-25: total orders = 3, completed = 1 (o1), pending = 1 (o2), cancelled = 1 (o3)
     // Non-cancelled sales = 420 + 210 = 630.00
-    expect(csv).toContain("2026-11-25");
+    expect(csv).toContain("25-11-2026");
     expect(csv).toContain("630.00");
     expect(csv).toContain(",1,1,1,3,"); // completed, pending, cancelled, total
+
+    // Days without orders are automatically generated and included with 0 metrics
+    expect(csv).toContain("24-11-2026");
+    expect(csv).toContain(",0.00,0,0,0,0,0.00,0.00,0.00");
   });
 });
