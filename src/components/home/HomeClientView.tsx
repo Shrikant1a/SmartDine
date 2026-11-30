@@ -23,6 +23,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { WebsiteIntroSplash } from "@/components/home/WebsiteIntroSplash";
+import { HomeMobileDrawer } from "@/components/home/HomeMobileDrawer";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import { RestivoLogo } from "@/components/shared/RestivoLogo";
@@ -189,15 +190,24 @@ export function HomeClientView({
         {/* Navigation Bar */}
         <header className="sticky top-0 z-30 border-b bg-card/90 backdrop-blur-md shadow-xs">
           <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-            <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-90">
-              <RestivoLogo size="sm" showWordmark={true} />
-              <span className="hidden sm:inline-block h-4 w-px bg-border" />
-              <span className="hidden sm:inline-block text-xs font-semibold text-muted-foreground truncate max-w-[160px]">
-                {hotelName}
-              </span>
-            </Link>
+            <div className="flex items-center gap-2.5">
+              <HomeMobileDrawer hotelName={hotelName} />
+              <Link href="/" className="flex items-center gap-3 transition-opacity hover:opacity-90">
+                <RestivoLogo size="sm" showWordmark={true} />
+                <span className="hidden sm:inline-block h-4 w-px bg-border" />
+                <span className="hidden sm:inline-block text-xs font-semibold text-muted-foreground truncate max-w-[160px]">
+                  {hotelName}
+                </span>
+              </Link>
+            </div>
 
-            <div className="flex items-center gap-2 sm:gap-3">
+            {/* Mobile right-side hotel badge */}
+            <span className="inline-flex items-center rounded-full border border-teal-500/25 bg-teal-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-teal-700 dark:text-teal-300 md:hidden truncate max-w-[140px]">
+              {hotelName}
+            </span>
+
+            {/* Desktop Controls */}
+            <div className="hidden md:flex items-center gap-3">
               <ThemeToggle variant="pill" />
               <LanguageSwitcher variant="pill" />
               <Link
