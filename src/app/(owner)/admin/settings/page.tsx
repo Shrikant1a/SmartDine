@@ -25,8 +25,7 @@ async function OwnerSettingsContent() {
   }
 
   return (
-    <div className="space-y-6">
-      <SettingsManager restaurant={restaurant} />
+    <SettingsManager restaurant={restaurant}>
       <OwnerPasswordCard
         ownerEmail={session.email}
         ownerPhone={
@@ -37,7 +36,7 @@ async function OwnerSettingsContent() {
         }
         whatsappConfigured={isWhatsAppConfigured()}
       />
-    </div>
+    </SettingsManager>
   );
 }
 

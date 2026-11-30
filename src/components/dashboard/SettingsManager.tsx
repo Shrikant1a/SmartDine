@@ -13,8 +13,10 @@ import { toast } from "sonner";
 
 export function SettingsManager({
   restaurant,
+  children,
 }: {
   restaurant: Restaurant;
+  children?: React.ReactNode;
 }) {
   const { t } = useAdminLanguage();
   const [name, setName] = useState(restaurant.name);
@@ -79,11 +81,16 @@ export function SettingsManager({
   }
 
   return (
-    <form onSubmit={handleSave} className="space-y-6 max-w-3xl">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">{t.settingsTitle}</h1>
-        <p className="text-sm text-muted-foreground">{t.settingsDesc}</p>
-      </div>
+    <div className="space-y-6 max-w-3xl">
+      <form
+        id="restaurant-settings-form"
+        onSubmit={handleSave}
+        className="space-y-6"
+      >
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{t.settingsTitle}</h1>
+          <p className="text-sm text-muted-foreground">{t.settingsDesc}</p>
+        </div>
 
       <Card>
         <CardHeader>
@@ -230,15 +237,20 @@ export function SettingsManager({
           </div>
         </CardContent>
       </Card>
+      </form>
 
-      <Button type="submit" disabled={saving}>
-        {saving ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-        ) : (
-          <Save className="mr-2 h-4 w-4" />
-        )}
-        {t.saveSettings}
-      </Button>
-    </form>
+      {children}
+
+      <div>
+        <Button type="submit" form="restaurant-settings-form" disabled={saving}>
+          {saving ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Save className="mr-2 h-4 w-4" />
+          )}
+          {t.saveSettings}
+        </Button>
+      </div>
+    </div>
   );
 }
