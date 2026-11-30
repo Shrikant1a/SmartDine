@@ -19,7 +19,6 @@ import { Separator } from "@/components/ui/separator";
 import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 import { RazorpayRetryButton } from "@/components/customer/RazorpayCheckoutButton";
 import { useLanguage } from "@/hooks/useLanguage";
-import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { Order, OrderItem } from "@/types/database";
 
 function formatStepTime(iso: string | null): string | null {
@@ -206,7 +205,6 @@ export function OrderTrackerClient({
                     ? tableNumber
                     : `${t.table} ${tableNumber}`}
                 </Badge>
-                <LanguageSwitcher variant="compact" />
               </div>
               <p className="text-sm text-muted-foreground">
                 {order.status === "served"

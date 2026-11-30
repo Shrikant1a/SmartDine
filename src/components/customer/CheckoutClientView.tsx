@@ -24,7 +24,6 @@ import { useCartStore } from "@/hooks/useCartStore";
 import { launchRazorpayForOrder } from "@/components/customer/RazorpayCheckoutButton";
 import { calculateOrderPricing, formatINR } from "@/services/pricing";
 import { useLanguage } from "@/hooks/useLanguage";
-import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { PaymentMode } from "@/constants/roles";
 import { toast } from "sonner";
 
@@ -160,7 +159,6 @@ export function CheckoutClientView({
           <h1 className="text-xl font-bold tracking-tight">{t.checkoutTitle}</h1>
         </div>
         <div className="flex items-center gap-2">
-          <LanguageSwitcher variant="compact" />
           <Badge className="bg-amber-600 text-white hover:bg-amber-600">
             {tableNumber.toLowerCase().startsWith(t.table.toLowerCase())
               ? tableNumber

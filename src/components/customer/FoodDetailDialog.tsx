@@ -17,7 +17,6 @@ import {
 import { VegIndicator } from "@/components/customer/VegIndicator";
 import { calculateLinePricing, formatINR } from "@/services/pricing";
 import { useLanguage } from "@/hooks/useLanguage";
-import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
 import type { MenuItemWithOptions } from "@/services/customer-menu";
 import type { CartAddonSelection, CartEntry } from "@/hooks/useCartStore";
 
@@ -146,9 +145,6 @@ export function FoodDetailDialog({
                 {t.chefsPick}
               </Badge>
             ) : null}
-            <div className="ml-auto">
-              <LanguageSwitcher variant="compact" />
-            </div>
           </div>
           {item.description ? (
             <DialogDescription>{item.description}</DialogDescription>

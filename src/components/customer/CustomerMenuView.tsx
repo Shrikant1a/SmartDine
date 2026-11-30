@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import {
   Flame,
-  Languages,
   Search,
   Sparkles,
   UtensilsCrossed,
@@ -47,7 +46,7 @@ export function CustomerMenuView({
 }: CustomerMenuViewProps) {
   const [splashFinished, setSplashFinished] = useState(false);
   const [activeTab, setActiveTab] = useState<CustomerTab>("menu");
-  const { lang, toggleLang, t } = useLanguage();
+  const { lang, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [vegOnly, setVegOnly] = useState(false);
@@ -57,10 +56,6 @@ export function CustomerMenuView({
   // Atomic selectors from Zustand store
   const setTableContext = useCartStore((s) => s.setTableContext);
   const addItem = useCartStore((s) => s.addItem);
-
-  function toggleLanguage() {
-    toggleLang();
-  }
 
   // Set table context and ensure session cookie in the background
   useEffect(() => {
@@ -160,18 +155,6 @@ export function CustomerMenuView({
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-center">
-            {/* Marathi / English Language Toggle */}
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={toggleLanguage}
-              className="gap-1.5 border-amber-500/40 bg-amber-50/70 text-amber-900 hover:bg-amber-100 dark:bg-amber-950/30 dark:text-amber-200 text-xs font-semibold"
-            >
-              <Languages className="h-3.5 w-3.5 text-amber-600" />
-              <span>{lang === "en" ? "मराठी" : "English"}</span>
-            </Button>
-
             <CallWaiterButton tableNumber={table.table_number} />
             <WifiDialogButton />
             <WelcomeVoiceButton lang={lang} />
