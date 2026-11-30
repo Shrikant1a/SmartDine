@@ -497,24 +497,23 @@ export function buildDailySummaryCsvReport(
     const e = dayMap.get(dateKey)!;
     const aov = e.nonCancelledCount > 0 ? e.totalSales / e.nonCancelledCount : 0;
 
-    // Format date as DD-MM-YYYY so it fits column width and matches Indian standard
+    // Use Excel text formula ="" so Excel treats the date strictly as text and NEVER shows ######
     const [y, m, d] = dateKey.split("-");
-    const displayDate = y && m && d ? `${d}-${m}-${y}` : dateKey;
+    const rawDate = y && m && d ? `${d}-${m}-${y}` : dateKey;
+    const excelTextDate = `="${rawDate}"`;
 
     return [
-      displayDate,
-      e.dayOfWeek,
-      e.totalSales.toFixed(2),
-      e.completedOrders,
-      e.pendingOrders,
-      e.cancelledOrders,
-      e.totalOrders,
-      e.paidAmount.toFixed(2),
-      e.pendingPaymentAmount.toFixed(2),
-      aov.toFixed(2),
-    ]
-      .map(escapeCsvCell)
-      .join(",");
+      excelTextDate,
+      escapeCsvCell(e.dayOfWeek),
+      escapeCsvCell(e.totalSales.toFixed(2)),
+      escapeCsvCell(e.completedOrders),
+      escapeCsvCell(e.pendingOrders),
+      escapeCsvCell(e.cancelledOrders),
+      escapeCsvCell(e.totalOrders),
+      escapeCsvCell(e.paidAmount.toFixed(2)),
+      escapeCsvCell(e.pendingPaymentAmount.toFixed(2)),
+      escapeCsvCell(aov.toFixed(2)),
+    ].join(",");
   });
 
   // Prepend UTF-8 BOM so Excel opens accents, currency, and dates cleanly without ######
