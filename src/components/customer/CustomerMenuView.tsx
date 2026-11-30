@@ -167,36 +167,20 @@ export function CustomerMenuView({
       {/* TAB 1: MENU VIEW */}
       {activeTab === "menu" && (
         <div className="space-y-5 animate-in fade-in-50 duration-200">
-          {/* Search & Veg Filter */}
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                type="search"
-                placeholder={t.searchPlaceholder}
-                className="pl-9"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-            <Button
-              type="button"
-              variant={vegOnly ? "default" : "outline"}
-              size="sm"
-              onClick={() => setVegOnly((v) => !v)}
-              className={
-                vegOnly
-                  ? "bg-emerald-600 text-white hover:bg-emerald-700"
-                  : "gap-1.5"
-              }
-            >
-              <VegIndicator isVeg={true} />
-              <span>{t.vegOnly}</span>
-            </Button>
+          {/* Search Bar */}
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              type="search"
+              placeholder={t.searchPlaceholder}
+              className="pl-9"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
           </div>
 
-          {/* Category Filter Pills */}
-          <div className="flex gap-2 overflow-x-auto pb-1">
+          {/* Category & Veg Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <Button
               type="button"
               size="sm"
@@ -205,6 +189,20 @@ export function CustomerMenuView({
               className="shrink-0 rounded-full"
             >
               {t.allDishes} ({catalog.items.length})
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={vegOnly ? "default" : "outline"}
+              onClick={() => setVegOnly((v) => !v)}
+              className={`shrink-0 rounded-full gap-1.5 transition-all ${
+                vegOnly
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-xs"
+                  : "border-emerald-600/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10"
+              }`}
+            >
+              <VegIndicator isVeg={true} />
+              <span>{t.vegOnly}</span>
             </Button>
             {catalog.categories.map((cat) => (
               <Button
