@@ -8,6 +8,7 @@ export interface CustomerTranslations {
   service: string;
   searchPlaceholder: string;
   vegOnly: string;
+  nonVegOnly: string;
   allDishes: string;
   soldOut: string;
   add: string;
@@ -115,7 +116,8 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     bill: "Bill",
     service: "Service",
     searchPlaceholder: "Search dishes, pizza, tikka...",
-    vegOnly: "Veg Only",
+    vegOnly: "Veg",
+    nonVegOnly: "Non-Veg",
     allDishes: "All Dishes",
     soldOut: "Sold Out",
     add: "+ Add",
@@ -221,7 +223,8 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     bill: "बिल",
     service: "सेवा",
     searchPlaceholder: "पदार्थ, पिझ्झा, टिक्का शोधा...",
-    vegOnly: "फक्त शाकाहारी",
+    vegOnly: "शाकाहारी",
+    nonVegOnly: "मांसाहारी",
     allDishes: "सर्व पदार्थ",
     soldOut: "संपले",
     add: "+ जोडा",

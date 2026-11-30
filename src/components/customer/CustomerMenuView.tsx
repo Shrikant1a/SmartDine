@@ -49,7 +49,7 @@ export function CustomerMenuView({
   const { lang, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [vegOnly, setVegOnly] = useState(false);
+  const [dietFilter, setDietFilter] = useState<"all" | "veg" | "non-veg">("all");
   const [activeItem, setActiveItem] = useState<MenuItemWithOptions | null>(null);
   const [sessionReady, setSessionReady] = useState(true);
 
@@ -94,7 +94,10 @@ export function CustomerMenuView({
       if (selectedCategory !== "all" && item.category_id !== selectedCategory) {
         return false;
       }
-      if (vegOnly && !item.is_veg) {
+      if (dietFilter === "veg" && !item.is_veg) {
+        return false;
+      }
+      if (dietFilter === "non-veg" && item.is_veg) {
         return false;
       }
       if (q) {
@@ -103,7 +106,7 @@ export function CustomerMenuView({
       }
       return true;
     });
-  }, [catalog.items, selectedCategory, vegOnly, searchQuery]);
+  }, [catalog.items, selectedCategory, dietFilter, searchQuery]);
 
   function handleQuickOrModal(item: MenuItemWithOptions) {
     if (!item.is_available || item.stock_qty === 0) return;
@@ -179,13 +182,16 @@ export function CustomerMenuView({
             />
           </div>
 
-          {/* Category & Veg Filter Pills */}
+          {/* Category & Diet Filter Pills */}
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <Button
               type="button"
               size="sm"
-              variant={selectedCategory === "all" ? "default" : "outline"}
-              onClick={() => setSelectedCategory("all")}
+              variant={selectedCategory === "all" && dietFilter === "all" ? "default" : "outline"}
+              onClick={() => {
+                setSelectedCategory("all");
+                setDietFilter("all");
+              }}
               className="shrink-0 rounded-full"
             >
               {t.allDishes} ({catalog.items.length})
@@ -193,16 +199,30 @@ export function CustomerMenuView({
             <Button
               type="button"
               size="sm"
-              variant={vegOnly ? "default" : "outline"}
-              onClick={() => setVegOnly((v) => !v)}
+              variant={dietFilter === "veg" ? "default" : "outline"}
+              onClick={() => setDietFilter((prev) => (prev === "veg" ? "all" : "veg"))}
               className={`shrink-0 rounded-full gap-1.5 transition-all ${
-                vegOnly
+                dietFilter === "veg"
                   ? "bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-600 shadow-xs"
                   : "border-emerald-600/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/10"
               }`}
             >
               <VegIndicator isVeg={true} />
               <span>{t.vegOnly}</span>
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={dietFilter === "non-veg" ? "default" : "outline"}
+              onClick={() => setDietFilter((prev) => (prev === "non-veg" ? "all" : "non-veg"))}
+              className={`shrink-0 rounded-full gap-1.5 transition-all ${
+                dietFilter === "non-veg"
+                  ? "bg-rose-600 hover:bg-rose-700 text-white border-rose-600 shadow-xs"
+                  : "border-rose-600/40 text-rose-800 dark:text-rose-300 hover:bg-rose-500/10"
+              }`}
+            >
+              <VegIndicator isVeg={false} />
+              <span>{t.nonVegOnly}</span>
             </Button>
             {catalog.categories.map((cat) => (
               <Button
