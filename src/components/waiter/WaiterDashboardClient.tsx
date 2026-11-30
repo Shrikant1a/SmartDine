@@ -18,8 +18,6 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useStaffAlertSound } from "@/hooks/useStaffAlertSound";
-import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
-import { ThemeToggle } from "@/components/shared/ThemeToggle";
 import type { RestaurantTable } from "@/types/database";
 import type {
   WaiterCallWithTable,
@@ -273,8 +271,6 @@ export function WaiterDashboardClient({
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <ThemeToggle variant="pill" />
-          <LanguageSwitcher variant="pill" />
           <Badge variant="outline" className="gap-1.5">
             {connectionState === "live" ? (
               <>
