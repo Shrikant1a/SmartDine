@@ -243,8 +243,8 @@ export function HomeClientView({
 
               {/* Primary & Secondary CTAs */}
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <Link
-                  href="/admin"
+                <a
+                  href="#portals"
                   className={buttonVariants({
                     size: "lg",
                     className: "bg-teal-600 hover:bg-teal-700 text-white font-bold shadow-md shadow-teal-600/20",
@@ -252,7 +252,7 @@ export function HomeClientView({
                 >
                   {lang === "mr" ? "सुरू करा" : "Get Started"}
                   <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
+                </a>
                 <a
                   href="#capabilities"
                   className={buttonVariants({
@@ -305,7 +305,7 @@ export function HomeClientView({
           </section>
 
           {/* Quick Access Portals */}
-          <section className="space-y-4 pt-2">
+          <section id="portals" className="space-y-4 pt-2 scroll-mt-20">
             <div className="space-y-1">
               <h2 className="text-xl font-bold tracking-tight">
                 {lang === "mr" ? "थेट ऑपरेशन्स आणि पोर्टल्स" : "Live Portals & Access Points"}
