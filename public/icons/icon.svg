@@ -1,20 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
   <defs>
-    <linearGradient id="amberGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#F59E0B"/>
-      <stop offset="50%" stop-color="#D97706"/>
-      <stop offset="100%" stop-color="#B45309"/>
+    <linearGradient id="restivoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0D9488"/>
+      <stop offset="100%" stop-color="#2563EB"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#78350F" flood-opacity="0.3"/>
+    <filter id="restivoShadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#0F172A" flood-opacity="0.25"/>
     </filter>
   </defs>
-  <rect width="128" height="128" rx="32" fill="url(#amberGrad)"/>
-  <rect x="2.5" y="2.5" width="123" height="123" rx="29.5" fill="none" stroke="#FDE68A" stroke-width="2.5" stroke-opacity="0.5"/>
-  <g transform="translate(24, 24) scale(3.33)" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" filter="url(#shadow)">
-    <path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/>
-    <path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"/>
-    <path d="m2.1 21.8 6.4-6.3"/>
-    <path d="m19 5-7 7"/>
+  <!-- Background rounded card -->
+  <rect width="128" height="128" rx="32" fill="url(#restivoGrad)"/>
+  <rect x="2.5" y="2.5" width="123" height="123" rx="29.5" fill="none" stroke="#99F6E4" stroke-width="2.5" stroke-opacity="0.4"/>
+  
+  <!-- Geometric Table / Cloche & Connected Workflow Icon -->
+  <g transform="translate(16, 16) scale(2)" filter="url(#restivoShadow)">
+    <!-- Top Cloche Node -->
+    <circle cx="24" cy="13" r="2.5" fill="#FFFFFF"/>
+    <!-- Dome Curve -->
+    <path d="M12 25C12 18 17.5 15 24 15C30.5 15 36 18 36 25" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+    <!-- Table Shelf / Rim -->
+    <rect x="9" y="27" width="30" height="3" rx="1.5" fill="#99F6E4"/>
+    <!-- Central Connected Pedestal -->
+    <path d="M19 30L16 37H32L29 30" fill="#FFFFFF" fill-opacity="0.95"/>
+    <!-- Pedestal Base -->
+    <rect x="14" y="36" width="20" height="2.5" rx="1.25" fill="#99F6E4"/>
   </g>
 </svg>

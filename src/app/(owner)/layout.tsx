@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { UtensilsCrossed } from "lucide-react";
+import { RestivoLogo } from "@/components/shared/RestivoLogo";
 import { requireStaffRole } from "@/lib/auth/session";
 import { PageShellSkeleton } from "@/components/shared/PageShellSkeleton";
 import { RoleBadge } from "@/components/shared/RoleBadge";
@@ -20,15 +20,12 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen bg-muted/20">
       <aside className="hidden w-64 shrink-0 border-r bg-card md:flex md:flex-col">
         <div className="flex h-16 items-center gap-2.5 border-b px-5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-600 text-white">
-            <UtensilsCrossed className="h-4 w-4" />
-          </div>
-          <div>
-            <Link href="/admin" className="text-sm font-bold tracking-tight">
-              SmartDine Admin
-            </Link>
-            <p className="text-[11px] text-muted-foreground">Restaurant Console</p>
-          </div>
+          <Link href="/admin" className="flex items-center gap-2">
+            <RestivoLogo size="sm" showWordmark={true} />
+            <span className="rounded bg-teal-500/10 px-1.5 py-0.5 text-[10px] font-bold text-teal-700 dark:text-teal-400">
+              Admin
+            </span>
+          </Link>
         </div>
         <div className="flex-1 overflow-y-auto p-4">
           <AdminSidebarNav role={session.staff.role} />
@@ -62,7 +59,8 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
         <header className="border-b bg-card md:hidden">
           <div className="flex h-14 items-center justify-between px-4">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm">SmartDine Admin</span>
+              <RestivoLogo size="xs" showWordmark={false} />
+              <span className="font-semibold text-sm">Restivo Admin</span>
               <RoleBadge role={session.staff.role} />
             </div>
             <div className="flex items-center gap-1.5">

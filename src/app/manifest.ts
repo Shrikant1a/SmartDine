@@ -2,15 +2,21 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "SmartDine — QR Ordering & Restaurant Management",
-    short_name: "SmartDine",
+    name: "Restivo — One Platform. Complete Restaurant Control.",
+    short_name: "Restivo",
     description:
-      "Contactless table QR ordering, Kitchen Display System, Waiter Service, and Restaurant Management.",
+      "Restivo is an all-in-one restaurant management platform that connects digital menus, QR ordering, table management, kitchen operations, staff workflows, and live order tracking in one place.",
     start_url: "/",
     display: "standalone",
-    background_color: "#ffffff",
-    theme_color: "#d97706",
+    background_color: "#F8FAFC",
+    theme_color: "#0D9488",
     icons: [
+      {
+        src: "/icon.svg",
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
       {
         src: "/icons/icon.svg",
         sizes: "any",

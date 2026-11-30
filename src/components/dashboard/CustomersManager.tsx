@@ -293,7 +293,7 @@ export function CustomersManager({
                 customers.map((c) => {
                   const cleanPhone = c.phone.replace(/[^\d]/g, "");
                   const waMessage = encodeURIComponent(
-                    `Namaste ${c.name}, thank you for dining with us at SmartDine! We look forward to welcoming you back soon.`,
+                    `Namaste ${c.name}, thank you for dining with us! We look forward to welcoming you back soon.`,
                   );
 
                   return (

@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
 import "./globals.css";
 
-const sans = Plus_Jakarta_Sans({
+const sans = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
   display: "swap",
@@ -18,11 +18,11 @@ const mono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "SmartDine — Smart Restaurant QR Ordering & Management",
-    template: "%s | SmartDine",
+    default: "Restivo — One Platform. Complete Restaurant Control.",
+    template: "%s | Restivo",
   },
   description:
-    "Contactless table QR ordering, real-time Kitchen Display System, and restaurant operations platform.",
+    "Restivo is an all-in-one restaurant management platform that connects digital menus, QR ordering, table management, kitchen operations, staff workflows, and live order tracking in one place.",
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },

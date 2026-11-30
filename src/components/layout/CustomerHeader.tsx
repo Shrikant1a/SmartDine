@@ -16,16 +16,20 @@ export function CustomerHeader() {
           href="/menu"
           className="flex items-center gap-2.5 transition-opacity hover:opacity-90"
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-600 text-white shadow-xs">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-600 text-white shadow-xs">
             <UtensilsCrossed className="h-4 w-4" />
           </div>
           <div className="flex flex-col">
             <span className="font-bold tracking-tight text-sm sm:text-base leading-tight">
               SmartDine Bistro
             </span>
-            <span className="text-[10px] text-muted-foreground font-medium leading-none">
-              {lang === "mr" ? "डिजिटल मेनू आणि टेबल ऑर्डर" : "Table Ordering"}
-            </span>
+            <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground font-medium leading-none">
+              <span>{lang === "mr" ? "डिजिटल मेनू आणि टेबल ऑर्डर" : "Table Ordering"}</span>
+              <span className="text-muted-foreground/50">•</span>
+              <span className="text-[9px] font-semibold text-teal-600 dark:text-teal-400">
+                Powered by Restivo
+              </span>
+            </div>
           </div>
         </Link>
 

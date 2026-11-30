@@ -108,7 +108,7 @@ export function BootstrapForm() {
         <Input
           id="ownerEmail"
           type="email"
-          placeholder="owner@smartdine.in"
+          placeholder="owner@restivo.app"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required

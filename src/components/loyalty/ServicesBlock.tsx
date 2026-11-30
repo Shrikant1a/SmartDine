@@ -40,7 +40,7 @@ export function ServicesBlock({
     },
     {
       title: lang === "mr" ? "Instagram" : "Instagram",
-      desc: lang === "mr" ? "नवीन ऑफर्स व पोस्ट" : "Follow @smartdine",
+      desc: lang === "mr" ? "नवीन ऑफर्स व पोस्ट" : "Follow @restivo",
       href: "https://instagram.com",
       icon: Camera,
       color: "text-pink-600 bg-pink-500/10 border-pink-500/30",

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { UtensilsCrossed } from "lucide-react";
+import { RestivoLogo } from "@/components/shared/RestivoLogo";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LoginForm } from "@/components/shared/LoginForm";
 
@@ -21,11 +21,11 @@ export default function LoginPage({
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 p-4">
       <Card className="w-full max-w-md shadow-sm">
-        <CardHeader className="space-y-2 text-center">
-          <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-xl bg-amber-600 text-white">
-            <UtensilsCrossed className="h-5 w-5" />
+        <CardHeader className="space-y-3 text-center">
+          <div className="flex justify-center">
+            <RestivoLogo size="lg" showTagline={true} />
           </div>
-          <CardTitle className="text-xl">SmartDine Staff Sign In</CardTitle>
+          <CardTitle className="text-xl">Restivo Staff Sign In</CardTitle>
           <CardDescription>
             Sign in with your assigned Owner, Manager, Kitchen, or Waiter credentials.
           </CardDescription>

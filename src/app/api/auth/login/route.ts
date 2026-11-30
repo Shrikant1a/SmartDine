@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     if (staffError || !staff || !staff.is_active) {
       await supabase.auth.signOut();
       return NextResponse.json(
-        { error: "This account is not an active SmartDine staff member." },
+        { error: "This account is not an active Restivo staff member." },
         { status: 403 },
       );
     }

@@ -52,7 +52,7 @@ export async function launchRazorpayForOrder(params: {
     key: createData.keyId,
     amount: createData.amountPaise,
     currency: createData.currency,
-    name: "SmartDine",
+    name: "Restivo",
     description: `Order ${createData.orderNumber}`,
     order_id: createData.razorpayOrderId,
     prefill: createData.prefill,

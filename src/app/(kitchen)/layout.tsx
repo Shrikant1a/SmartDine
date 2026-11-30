@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ChefHat } from "lucide-react";
+import { RestivoLogo } from "@/components/shared/RestivoLogo";
 import { requireStaffRole } from "@/lib/auth/session";
 import { PageShellSkeleton } from "@/components/shared/PageShellSkeleton";
 import { RoleBadge } from "@/components/shared/RoleBadge";
@@ -13,13 +13,16 @@ async function KitchenGuard({ children }: { children: React.ReactNode }) {
       <header className="border-b border-slate-800 bg-slate-900/80 px-6 py-3">
         <div className="mx-auto flex max-w-7xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-600 text-white">
-              <ChefHat className="h-5 w-5" />
-            </div>
+            <RestivoLogo size="sm" variant="teal" showWordmark={false} />
             <div>
-              <h1 className="text-base font-semibold leading-tight">
-                SmartDine Kitchen Display
-              </h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-semibold leading-tight text-white">
+                  Restivo Kitchen Display
+                </h1>
+                <span className="rounded bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
+                  KDS
+                </span>
+              </div>
               <p className="text-xs text-slate-400">
                 Signed in as {session.staff.name}
               </p>

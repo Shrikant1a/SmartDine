@@ -222,7 +222,7 @@ export function TablesQrManager({
   function downloadPng(qr: GeneratedQrState) {
     const link = document.createElement("a");
     link.href = qr.pngDataUrl;
-    link.download = `smartdine-table-${qr.tableNumber}.png`;
+    link.download = `restivo-table-${qr.tableNumber}.png`;
     link.click();
   }
 
@@ -231,7 +231,7 @@ export function TablesQrManager({
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `smartdine-table-${qr.tableNumber}.svg`;
+    link.download = `restivo-table-${qr.tableNumber}.svg`;
     link.click();
     URL.revokeObjectURL(url);
   }
@@ -424,7 +424,7 @@ export function TablesQrManager({
               className="flex flex-col items-center rounded-xl border-2 border-slate-800 p-6 text-center"
             >
               <p className="text-xs font-semibold uppercase tracking-widest text-slate-600">
-                SmartDine Digital Menu
+                Restivo Digital Menu
               </p>
               <h2 className="mt-1 text-2xl font-bold">Table {qr.tableNumber}</h2>
               {/* eslint-disable-next-line @next/next/no-img-element */}

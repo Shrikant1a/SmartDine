@@ -60,7 +60,7 @@ export function LoginForm({ redirectTarget }: { redirectTarget?: string }) {
           id="email"
           type="email"
           autoComplete="email"
-          placeholder="owner@smartdine.in"
+          placeholder="owner@restivo.app"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required

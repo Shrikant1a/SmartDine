@@ -19,12 +19,12 @@ export function Footer({ className = "", hasBottomNav = false }: FooterProps) {
     >
       <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6">
         <p className="font-medium text-muted-foreground">
-          © {currentYear} SmartDine. {lang === "mr" ? "सर्व हक्क राखीव." : "All rights reserved."}
+          © {currentYear} Restivo. One Platform. Complete Restaurant Control. {lang === "mr" ? "सर्व हक्क राखीव." : "All rights reserved."}
         </p>
 
         <p className="flex items-center gap-1.5 font-medium text-foreground/90">
           <span>{lang === "mr" ? "निर्मिती:" : "Built by"}</span>
-          <span className="font-bold text-amber-600 dark:text-amber-400">
+          <span className="font-bold text-teal-600 dark:text-teal-400">
             ShriTech Pvt. Ltd
           </span>
         </p>

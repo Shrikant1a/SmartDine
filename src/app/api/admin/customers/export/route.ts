@@ -15,7 +15,7 @@ export async function GET(_request: Request) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="smartdine-customers-${new Date().toISOString().slice(0, 10)}.csv"`,
+        "Content-Disposition": `attachment; filename="restivo-customers-${new Date().toISOString().slice(0, 10)}.csv"`,
       },
     });
   } catch (err) {

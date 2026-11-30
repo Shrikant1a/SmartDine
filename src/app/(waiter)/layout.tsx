@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ClipboardCheck } from "lucide-react";
+import { RestivoLogo } from "@/components/shared/RestivoLogo";
 import { requireStaffRole } from "@/lib/auth/session";
 import { PageShellSkeleton } from "@/components/shared/PageShellSkeleton";
 import { RoleBadge } from "@/components/shared/RoleBadge";
@@ -13,13 +13,16 @@ async function WaiterGuard({ children }: { children: React.ReactNode }) {
       <header className="border-b bg-card px-5 py-3">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-purple-600 text-white">
-              <ClipboardCheck className="h-5 w-5" />
-            </div>
+            <RestivoLogo size="sm" variant="teal" showWordmark={false} />
             <div>
-              <h1 className="text-base font-semibold leading-tight">
-                SmartDine Waiter Portal
-              </h1>
+              <div className="flex items-center gap-2">
+                <h1 className="text-base font-semibold leading-tight">
+                  Restivo Waiter Portal
+                </h1>
+                <span className="rounded bg-blue-500/10 px-2 py-0.5 text-[10px] font-semibold text-blue-600 dark:text-blue-400">
+                  Waiter
+                </span>
+              </div>
               <p className="text-xs text-muted-foreground">
                 {session.staff.name}
               </p>

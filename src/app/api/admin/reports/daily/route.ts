@@ -12,7 +12,7 @@ export async function GET(_request: Request) {
       status: 200,
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
-        "Content-Disposition": `attachment; filename="smartdine-daily-report-${dateStamp}.csv"`,
+        "Content-Disposition": `attachment; filename="restivo-daily-report-${dateStamp}.csv"`,
         "Cache-Control": "no-store",
       },
     });

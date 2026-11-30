@@ -1,6 +1,6 @@
-# SmartDine — Smart Restaurant QR Ordering & Management System
+# Restivo — One Platform. Complete Restaurant Control.
 
-SmartDine is a single-restaurant, QR-based food ordering and restaurant management platform built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, **Supabase (PostgreSQL, Auth, Realtime, Storage)**, **Razorpay**, and **WhatsApp Business Cloud API**.
+Restivo is an all-in-one restaurant management platform that connects digital menus, QR ordering, table management, kitchen operations, staff workflows, and live order tracking in one place. Built with **Next.js 16 (App Router)**, **TypeScript**, **Tailwind CSS**, **shadcn/ui**, **Supabase (PostgreSQL, Auth, Realtime, Storage)**, **Razorpay**, and **WhatsApp Business Cloud API**.
 
 ## Project Documentation
 - [Product & Technical Specification](docs/SPEC.md)

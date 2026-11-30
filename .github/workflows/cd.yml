@@ -1,4 +1,4 @@
-name: SmartDine CD
+name: Restivo CD
 
 on:
   push:

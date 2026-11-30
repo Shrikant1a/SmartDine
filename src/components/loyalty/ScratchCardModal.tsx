@@ -193,8 +193,8 @@ export function ScratchCardModal({
           </DialogTitle>
           <p className="text-xs text-muted-foreground">
             {lang === "mr"
-              ? "स्मार्टडाइन लॉयल्टी रिवॉर्ड — स्क्रॅच करा व मोफत डिश किंवा डिस्काउंट मिळवा!"
-              : "SmartDine Loyalty Milestone — Scratch below to reveal your prize!"}
+              ? "रेस्टिव्हो लॉयल्टी रिवॉर्ड — स्क्रॅच करा व मोफत डिश किंवा डिस्काउंट मिळवा!"
+              : "Restivo Loyalty Milestone — Scratch below to reveal your prize!"}
           </p>
         </DialogHeader>
 
