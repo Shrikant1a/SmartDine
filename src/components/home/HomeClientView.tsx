@@ -204,7 +204,7 @@ export function HomeClientView({
                 href="/login"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
-                {lang === "mr" ? "कर्मचारी लॉगिन" : "Staff Sign In"}
+                {lang === "mr" ? "ॲडमिन / मालक लॉगिन" : "Admin / Owner Sign In"}
               </Link>
             </div>
           </div>
