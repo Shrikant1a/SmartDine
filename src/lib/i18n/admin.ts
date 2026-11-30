@@ -43,6 +43,10 @@ export interface AdminTranslations {
   waiterSubtitle: string;
   dailySales7d: string;
   weeklySales4w: string;
+  downloadDailyExcel: string;
+  dailyReportTitle: string;
+  dailyReportDesc: string;
+  downloadDailyExcelBtn: string;
   revenue: string;
   topDishes: string;
   ordersManagement: string;
@@ -172,6 +176,10 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     waiterSubtitle: "Service requests and payment collection",
     dailySales7d: "Daily Sales (Last 7 Days)",
     weeklySales4w: "Weekly Sales Trend (Last 4 Weeks)",
+    downloadDailyExcel: "Daily Excel Report",
+    dailyReportTitle: "Daily Performance Report",
+    dailyReportDesc: "Download complete day-wise Excel data: daily revenue, completed, pending, and cancelled orders.",
+    downloadDailyExcelBtn: "Download Daily Excel (.csv)",
     revenue: "Revenue",
     topDishes: "Top Selling Dishes",
     ordersManagement: "Order Management",
@@ -299,6 +307,10 @@ export const ADMIN_TRANSLATIONS: Record<Language, AdminTranslations> = {
     waiterSubtitle: "टेबल कॉल्स आणि रोख पेमेंट वसुली",
     dailySales7d: "दैनिक विक्री (मागील ७ दिवस)",
     weeklySales4w: "साप्ताहिक विक्री कल (मागील ४ आठवडे)",
+    downloadDailyExcel: "दैनिक एक्सेल अहवाल",
+    dailyReportTitle: "दैनिक विक्री व ऑर्डर अहवाल",
+    dailyReportDesc: "दररोजची विक्री, पूर्ण, प्रलंबित आणि रद्द केलेल्या ऑर्डर्सचा संपूर्ण एक्सेल तपशील.",
+    downloadDailyExcelBtn: "दैनिक एक्सेल डाउनलोड करा (.csv)",
     revenue: "महसूल",
     topDishes: "सर्वाधिक विकले जाणारे पदार्थ",
     ordersManagement: "ऑर्डर व्यवस्थापन",

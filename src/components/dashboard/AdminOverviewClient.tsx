@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BellRing, ChefHat, RefreshCw } from "lucide-react";
+import { ArrowRight, BellRing, ChefHat, FileSpreadsheet, RefreshCw } from "lucide-react";
 import { formatINR } from "@/services/pricing";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -76,17 +76,28 @@ export function AdminOverviewClient({ analytics: initialAnalytics }: { analytics
           <h1 className="text-2xl font-bold tracking-tight">{t.dashboardOverview}</h1>
           <p className="text-sm text-muted-foreground">{t.dashboardDesc}</p>
         </div>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={refreshing}
-          onClick={() => void fetchOverview(true)}
-          className="gap-1.5"
-        >
-          <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
-          {t.refresh || "Refresh"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <a
+            href="/api/admin/reports/daily"
+            download
+            className="inline-flex items-center justify-center rounded-lg border border-emerald-600/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/20 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300 transition-colors shadow-sm gap-1.5"
+            title={t.downloadDailyExcel}
+          >
+            <FileSpreadsheet className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+            <span>{t.downloadDailyExcel}</span>
+          </a>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={refreshing}
+            onClick={() => void fetchOverview(true)}
+            className="gap-1.5"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`} />
+            {t.refresh || "Refresh"}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -134,6 +145,27 @@ export function AdminOverviewClient({ analytics: initialAnalytics }: { analytics
           </div>
           <ArrowRight className="h-4 w-4 text-muted-foreground" />
         </Link>
+      </div>
+
+      {/* Daily Sales & Orders Excel Archive Banner */}
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-emerald-500/30 bg-gradient-to-r from-emerald-500/5 via-card to-emerald-500/5 p-4 shadow-sm">
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+            <FileSpreadsheet className="h-6 w-6" />
+          </div>
+          <div>
+            <h3 className="text-sm font-semibold text-foreground">{t.dailyReportTitle}</h3>
+            <p className="text-xs text-muted-foreground">{t.dailyReportDesc}</p>
+          </div>
+        </div>
+        <a
+          href="/api/admin/reports/daily"
+          download
+          className="inline-flex items-center justify-center rounded-lg bg-emerald-600 hover:bg-emerald-700 px-4 py-2 text-xs font-semibold text-white transition-colors shadow gap-2 whitespace-nowrap"
+        >
+          <FileSpreadsheet className="h-4 w-4" />
+          <span>{t.downloadDailyExcelBtn}</span>
+        </a>
       </div>
 
       <OverviewCharts analytics={analytics} />

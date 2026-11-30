@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { Download } from "lucide-react";
+import { Download, FileSpreadsheet } from "lucide-react";
 import { requireStaffRole } from "@/lib/auth/session";
 import { getAdminOverviewData } from "@/services/admin-server";
 import { formatINR } from "@/services/pricing";
@@ -21,14 +21,24 @@ async function ReportsContent() {
             Daily, weekly, and 30-day revenue metrics, best-selling items, payment split, and CSV export.
           </p>
         </div>
-        <a
-          href="/api/admin/reports/csv"
-          download
-          className={buttonVariants({ variant: "default" })}
-        >
-          <Download className="mr-2 h-4 w-4" />
-          Export Orders CSV
-        </a>
+        <div className="flex flex-wrap items-center gap-2">
+          <a
+            href="/api/admin/reports/daily"
+            download
+            className={buttonVariants({ variant: "outline" })}
+          >
+            <FileSpreadsheet className="mr-2 h-4 w-4 text-emerald-600" />
+            Daily Summary Excel (.csv)
+          </a>
+          <a
+            href="/api/admin/reports/csv"
+            download
+            className={buttonVariants({ variant: "default" })}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            Export Orders CSV
+          </a>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

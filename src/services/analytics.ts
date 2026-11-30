@@ -317,3 +317,117 @@ export function buildOrdersCsvReport(
 
   return [headers.map(escapeCsvCell).join(","), ...rows].join("\n");
 }
+
+export function buildDailySummaryCsvReport(orders: Order[]): string {
+  const dayMap = new Map<
+    string,
+    {
+      date: string;
+      dayOfWeek: string;
+      totalSales: number;
+      completedOrders: number;
+      pendingOrders: number;
+      cancelledOrders: number;
+      totalOrders: number;
+      paidAmount: number;
+      pendingPaymentAmount: number;
+      nonCancelledCount: number;
+    }
+  >();
+
+  for (const order of orders) {
+    let dateStr = "";
+    let dayOfWeek = "";
+    try {
+      const d = new Date(order.created_at);
+      dateStr = d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      dayOfWeek = d.toLocaleDateString("en-US", {
+        timeZone: "Asia/Kolkata",
+        weekday: "long",
+      });
+    } catch {
+      dateStr = order.created_at ? order.created_at.slice(0, 10) : "Unknown";
+      dayOfWeek = "";
+    }
+
+    if (!dayMap.has(dateStr)) {
+      dayMap.set(dateStr, {
+        date: dateStr,
+        dayOfWeek,
+        totalSales: 0,
+        completedOrders: 0,
+        pendingOrders: 0,
+        cancelledOrders: 0,
+        totalOrders: 0,
+        paidAmount: 0,
+        pendingPaymentAmount: 0,
+        nonCancelledCount: 0,
+      });
+    }
+
+    const entry = dayMap.get(dateStr)!;
+    entry.totalOrders += 1;
+
+    const amount = Number(order.total_amount) || 0;
+
+    if (order.status === "cancelled") {
+      entry.cancelledOrders += 1;
+    } else {
+      entry.nonCancelledCount += 1;
+      entry.totalSales += amount;
+
+      if (order.status === "served") {
+        entry.completedOrders += 1;
+      } else {
+        // active in kitchen / ready
+        entry.pendingOrders += 1;
+      }
+
+      if (order.payment_status === "paid") {
+        entry.paidAmount += amount;
+      } else if (order.payment_status === "pending") {
+        entry.pendingPaymentAmount += amount;
+      }
+    }
+  }
+
+  // Sort dates descending (newest day first)
+  const sortedDates = Array.from(dayMap.keys()).sort((a, b) => b.localeCompare(a));
+
+  const headers = [
+    "Date",
+    "Day",
+    "Total Sales (INR)",
+    "Completed Orders",
+    "Pending Orders",
+    "Cancelled Orders",
+    "Total Orders",
+    "Paid Amount (INR)",
+    "Pending Payment (INR)",
+    "Avg Order Value (INR)",
+  ];
+
+  const rows = sortedDates.map((dateKey) => {
+    const e = dayMap.get(dateKey)!;
+    const aov = e.nonCancelledCount > 0 ? e.totalSales / e.nonCancelledCount : 0;
+
+    return [
+      e.date,
+      e.dayOfWeek,
+      e.totalSales.toFixed(2),
+      e.completedOrders,
+      e.pendingOrders,
+      e.cancelledOrders,
+      e.totalOrders,
+      e.paidAmount.toFixed(2),
+      e.pendingPaymentAmount.toFixed(2),
+      aov.toFixed(2),
+    ]
+      .map(escapeCsvCell)
+      .join(",");
+  });
+
+  // Prepend UTF-8 BOM so Excel opens accents and numbers cleanly
+  const BOM = "\uFEFF";
+  return BOM + [headers.map(escapeCsvCell).join(","), ...rows].join("\r\n");
+}

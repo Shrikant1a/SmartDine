@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  buildDailySummaryCsvReport,
   buildOrdersCsvReport,
   computeDashboardAnalytics,
   escapeCsvCell,
@@ -178,5 +179,15 @@ describe("Admin analytics & CSV export", () => {
     expect(csv).toContain("Order Number,Date (IST),Table");
     expect(csv).toContain("SD-20261125-1001");
     expect(csv).toContain("420.00");
+  });
+
+  it("builds daily summary excel/csv report with complete day-wise metrics", () => {
+    const csv = buildDailySummaryCsvReport(SAMPLE_ORDERS);
+    expect(csv).toContain("Date,Day,Total Sales (INR),Completed Orders,Pending Orders,Cancelled Orders,Total Orders");
+    // On 2026-11-25: total orders = 3, completed = 1 (o1), pending = 1 (o2), cancelled = 1 (o3)
+    // Non-cancelled sales = 420 + 210 = 630.00
+    expect(csv).toContain("2026-11-25");
+    expect(csv).toContain("630.00");
+    expect(csv).toContain(",1,1,1,3,"); // completed, pending, cancelled, total
   });
 });

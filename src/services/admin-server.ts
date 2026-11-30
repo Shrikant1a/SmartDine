@@ -1,6 +1,9 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { computeDashboardAnalytics } from "@/services/analytics";
+import {
+  buildDailySummaryCsvReport,
+  computeDashboardAnalytics,
+} from "@/services/analytics";
 import type {
   AuditLog,
   Category,
@@ -239,4 +242,19 @@ export async function getAdminFeedbackAndNotificationsData(restaurantId: string)
     reviews,
     notifications: (logsRes.data ?? []) as NotificationLog[],
   };
+}
+
+export async function getAdminDailySummaryCsv(restaurantId: string): Promise<string> {
+  const admin = createSupabaseAdminClient();
+  const { data: ordersData, error } = await admin
+    .from("orders")
+    .select("id, order_number, created_at, status, payment_mode, payment_status, total_amount, subtotal, tax_amount")
+    .eq("restaurant_id", restaurantId)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(`Failed to query daily summary: ${error.message}`);
+  }
+
+  return buildDailySummaryCsvReport((ordersData ?? []) as Order[]);
 }
