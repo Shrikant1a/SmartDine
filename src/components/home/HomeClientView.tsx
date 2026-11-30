@@ -201,7 +201,7 @@ export function HomeClientView({
               <ThemeToggle variant="pill" />
               <LanguageSwitcher variant="pill" />
               <Link
-                href="/login"
+                href="/login?redirect=/admin"
                 className={buttonVariants({ variant: "outline", size: "sm" })}
               >
                 {lang === "mr" ? "ॲडमिन / मालक लॉगिन" : "Admin / Owner Sign In"}

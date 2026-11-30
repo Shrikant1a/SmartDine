@@ -9,7 +9,19 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { toast } from "sonner";
 
-export function LoginForm({ redirectTarget }: { redirectTarget?: string }) {
+interface LoginFormProps {
+  redirectTarget?: string;
+  emailLabel?: string;
+  emailPlaceholder?: string;
+  buttonText?: string;
+}
+
+export function LoginForm({
+  redirectTarget,
+  emailLabel = "Staff Email",
+  emailPlaceholder = "owner@restivo.app",
+  buttonText = "Sign In to Portal",
+}: LoginFormProps) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -55,12 +67,12 @@ export function LoginForm({ redirectTarget }: { redirectTarget?: string }) {
       ) : null}
 
       <div className="space-y-2">
-        <Label htmlFor="email">Staff Email</Label>
+        <Label htmlFor="email">{emailLabel}</Label>
         <Input
           id="email"
           type="email"
           autoComplete="email"
-          placeholder="owner@restivo.app"
+          placeholder={emailPlaceholder}
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
@@ -86,7 +98,7 @@ export function LoginForm({ redirectTarget }: { redirectTarget?: string }) {
         ) : (
           <LockKeyhole className="mr-2 h-4 w-4" />
         )}
-        Sign In to Portal
+        {buttonText}
       </Button>
     </form>
   );
