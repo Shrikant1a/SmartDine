@@ -6,6 +6,7 @@ import { PageShellSkeleton } from "@/components/shared/PageShellSkeleton";
 import { RoleBadge } from "@/components/shared/RoleBadge";
 import { StaffSignOutButton } from "@/components/shared/StaffSignOutButton";
 import { AdminSidebarNav } from "@/components/dashboard/AdminSidebarNav";
+import { AdminMobileDrawer } from "@/components/dashboard/AdminMobileDrawer";
 import { AdminLiveAlertListener } from "@/components/dashboard/AdminLiveAlertListener";
 import { AdminNotificationBell } from "@/components/dashboard/AdminNotificationBell";
 import { AdminHeaderTitle } from "@/components/dashboard/AdminHeaderTitle";
@@ -56,23 +57,26 @@ async function AdminGuard({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
+        {/* Mobile Header with Hamburger Drawer Trigger */}
         <header className="border-b bg-card md:hidden">
-          <div className="flex h-14 items-center justify-between px-4">
-            <div className="flex items-center gap-2">
-              <RestivoLogo size="xs" showWordmark={false} />
-              <span className="font-semibold text-sm">Restivo Admin</span>
-              <RoleBadge role={session.staff.role} />
+          <div className="flex h-14 items-center justify-between px-3">
+            <div className="flex items-center gap-2.5">
+              <AdminMobileDrawer
+                role={session.staff.role}
+                staffName={session.staff.name}
+                email={session.email}
+              />
+              <Link href="/admin" className="flex items-center gap-1.5">
+                <RestivoLogo size="xs" showWordmark={true} />
+                <span className="rounded bg-teal-500/10 px-1.5 py-0.5 text-[10px] font-bold text-teal-700 dark:text-teal-400">
+                  Admin
+                </span>
+              </Link>
             </div>
             <div className="flex items-center gap-1.5">
               <AdminNotificationBell restaurantId={session.staff.restaurant_id} />
-              <ThemeToggle variant="compact" />
-              <LanguageSwitcher variant="compact" />
               <AdminLiveAlertListener restaurantId={session.staff.restaurant_id} />
-              <StaffSignOutButton />
             </div>
-          </div>
-          <div className="border-t">
-            <AdminSidebarNav role={session.staff.role} orientation="horizontal" />
           </div>
         </header>
         <main className="flex-1 p-4 sm:p-6">{children}</main>

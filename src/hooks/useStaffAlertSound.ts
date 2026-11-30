@@ -59,9 +59,24 @@ export function useStaffAlertSound() {
     window.addEventListener("pointerdown", unlockAudio, { once: true, capture: true });
     window.addEventListener("click", unlockAudio, { once: true, capture: true });
 
+    const onSoundChange = (e: Event) => {
+      if (e instanceof CustomEvent && typeof e.detail === "boolean") {
+        setSoundEnabled(e.detail);
+      } else {
+        const saved = localStorage.getItem("smartdine-staff-sound");
+        if (saved !== null) {
+          setSoundEnabled(saved === "true");
+        }
+      }
+    };
+    window.addEventListener("smartdine-staff-sound-change", onSoundChange);
+    window.addEventListener("storage", onSoundChange);
+
     return () => {
       window.removeEventListener("pointerdown", unlockAudio, { capture: true });
       window.removeEventListener("click", unlockAudio, { capture: true });
+      window.removeEventListener("smartdine-staff-sound-change", onSoundChange);
+      window.removeEventListener("storage", onSoundChange);
     };
   }, []);
 
@@ -142,6 +157,9 @@ export function useStaffAlertSound() {
       const next = !prev;
       if (typeof window !== "undefined") {
         localStorage.setItem("smartdine-staff-sound", String(next));
+        window.dispatchEvent(
+          new CustomEvent("smartdine-staff-sound-change", { detail: next })
+        );
       }
       return next;
     });
