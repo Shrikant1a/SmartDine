@@ -11,9 +11,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 export function WifiDialogButton() {
+  const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [wifi, setWifi] = useState<{ ssid: string | null; password: string | null } | null>(null);
@@ -59,7 +61,7 @@ export function WifiDialogButton() {
         render={
           <Button variant="outline" size="sm" className="gap-1.5">
             <Wifi className="h-3.5 w-3.5 text-amber-600" />
-            <span>Wi-Fi</span>
+            <span>{t.wifi}</span>
           </Button>
         }
       />
@@ -67,17 +69,21 @@ export function WifiDialogButton() {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wifi className="h-5 w-5 text-amber-600" />
-            Restaurant Guest Wi-Fi
+            {lang === "mr" ? "रेस्टॉरंट गेस्ट वाय-फाय" : "Restaurant Guest Wi-Fi"}
           </DialogTitle>
           <DialogDescription>
-            Connect to our complimentary Wi-Fi while you dine.
+            {lang === "mr"
+              ? "जेवणादरम्यान आमच्या मोफत वाय-फायशी कनेक्ट व्हा."
+              : "Connect to our complimentary Wi-Fi while you dine."}
           </DialogDescription>
         </DialogHeader>
 
         {loading ? (
           <div className="flex items-center justify-center py-8 text-sm text-muted-foreground">
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Loading Wi-Fi credentials...
+            {lang === "mr"
+              ? "वाय-फाय माहिती लोड होत आहे..."
+              : "Loading Wi-Fi credentials..."}
           </div>
         ) : error ? (
           <p className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
@@ -87,20 +93,20 @@ export function WifiDialogButton() {
           <div className="space-y-3 pt-1">
             <div className="rounded-lg border bg-muted/40 p-3">
               <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                Network Name (SSID)
+                {lang === "mr" ? "नेटवर्क नाव (SSID)" : "Network Name (SSID)"}
               </p>
               <p className="mt-1 font-mono text-sm font-semibold">
-                {wifi?.ssid || "Not configured"}
+                {wifi?.ssid || (lang === "mr" ? "सेट केलेले नाही" : "Not configured")}
               </p>
             </div>
 
             <div className="flex items-center justify-between gap-3 rounded-lg border bg-muted/40 p-3">
               <div>
                 <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                  Password
+                  {lang === "mr" ? "पासवर्ड" : "Password"}
                 </p>
                 <p className="mt-1 font-mono text-sm font-semibold">
-                  {wifi?.password || "No password set"}
+                  {wifi?.password || (lang === "mr" ? "पासवर्ड नाही" : "No password set")}
                 </p>
               </div>
               {wifi?.password ? (
@@ -108,12 +114,12 @@ export function WifiDialogButton() {
                   {copied ? (
                     <>
                       <Check className="mr-1.5 h-3.5 w-3.5 text-emerald-600" />
-                      Copied
+                      {lang === "mr" ? "कॉपी झाले" : "Copied"}
                     </>
                   ) : (
                     <>
                       <Copy className="mr-1.5 h-3.5 w-3.5" />
-                      Copy
+                      {lang === "mr" ? "कॉपी करा" : "Copy"}
                     </>
                   )}
                 </Button>

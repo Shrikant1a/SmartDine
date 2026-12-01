@@ -26,6 +26,7 @@ import { ServiceTabView } from "@/components/customer/tabs/ServiceTabView";
 import { useCartStore } from "@/hooks/useCartStore";
 import { formatINR } from "@/services/pricing";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useMenuTranslations } from "@/hooks/useMenuTranslations";
 import type {
   CustomerMenuCatalog,
   MenuItemWithOptions,
@@ -88,6 +89,28 @@ export function CustomerMenuView({
     };
   }, [qrToken, table.id, table.table_number, setTableContext]);
 
+  const translatableTexts = useMemo(() => {
+    const list: string[] = [];
+    if (catalog.restaurant.description) list.push(catalog.restaurant.description);
+    if (table.label) list.push(table.label);
+    for (const cat of catalog.categories) {
+      if (cat.name) list.push(cat.name);
+    }
+    for (const item of catalog.items) {
+      if (item.name) list.push(item.name);
+      if (item.description) list.push(item.description);
+      for (const v of item.variants) {
+        if (v.name) list.push(v.name);
+      }
+      for (const a of item.addons) {
+        if (a.name) list.push(a.name);
+      }
+    }
+    return list;
+  }, [catalog, table.label]);
+
+  const tr = useMenuTranslations(translatableTexts, lang);
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return catalog.items.filter((item) => {
@@ -101,12 +124,13 @@ export function CustomerMenuView({
         return false;
       }
       if (q) {
-        const hay = `${item.name} ${item.description ?? ""}`.toLowerCase();
+        const hay =
+          `${item.name} ${item.description ?? ""} ${tr(item.name)} ${item.description ? tr(item.description) : ""}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [catalog.items, selectedCategory, dietFilter, searchQuery]);
+  }, [catalog.items, selectedCategory, dietFilter, searchQuery, tr]);
 
   function handleQuickOrModal(item: MenuItemWithOptions) {
     if (!item.is_available || item.stock_qty === 0) return;
@@ -149,13 +173,17 @@ export function CustomerMenuView({
             </div>
             {catalog.restaurant.description ? (
               <p className="text-xs text-muted-foreground">
-                {catalog.restaurant.description}
+                {tr(catalog.restaurant.description)}
               </p>
             ) : null}
             {table.label ? (
               <p className="text-[11px] text-muted-foreground">
-                Assigned: {table.label}
-                {sessionReady ? " • Verified QR session" : ""}
+                {lang === "mr" ? "नेमलेले:" : "Assigned:"} {tr(table.label)}
+                {sessionReady
+                  ? lang === "mr"
+                    ? " • सत्यापित QR सत्र"
+                    : " • Verified QR session"
+                  : ""}
               </p>
             ) : null}
           </div>
@@ -233,7 +261,7 @@ export function CustomerMenuView({
                 onClick={() => setSelectedCategory(cat.id)}
                 className="shrink-0 rounded-full"
               >
-                {cat.name}
+                {tr(cat.name)}
               </Button>
             ))}
           </div>
@@ -242,7 +270,9 @@ export function CustomerMenuView({
           {filteredItems.length === 0 ? (
             <Card className="border-dashed">
               <CardContent className="py-12 text-center text-sm text-muted-foreground">
-                No dishes match your current search or filter.
+                {lang === "mr"
+                  ? "तुमच्या शोधाशी जुळणारे पदार्थ आढळले नाहीत."
+                  : "No dishes match your current search or filter."}
               </CardContent>
             </Card>
           ) : (
@@ -291,7 +321,7 @@ export function CustomerMenuView({
                             <div className="flex items-center gap-1.5">
                               <VegIndicator isVeg={item.is_veg} />
                               <h2 className="truncate text-sm font-semibold">
-                                {item.name}
+                                {tr(item.name)}
                               </h2>
                             </div>
                           </div>
@@ -300,20 +330,20 @@ export function CustomerMenuView({
                             {item.is_recommended ? (
                               <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-[10px]">
                                 <Sparkles className="h-2.5 w-2.5 text-amber-600" />
-                                Recommended
+                                {lang === "mr" ? "शिफारस केलेले" : "Recommended"}
                               </Badge>
                             ) : null}
                             {item.is_popular ? (
                               <Badge variant="secondary" className="gap-1 px-1.5 py-0 text-[10px]">
                                 <Flame className="h-2.5 w-2.5 text-rose-600" />
-                                Popular
+                                {lang === "mr" ? "लोकप्रिय" : "Popular"}
                               </Badge>
                             ) : null}
                           </div>
 
                           {item.description ? (
                             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                              {item.description}
+                              {tr(item.description)}
                             </p>
                           ) : null}
                         </div>
@@ -393,12 +423,13 @@ export function CustomerMenuView({
       <FoodDetailDialog
         item={activeItem}
         open={Boolean(activeItem)}
+        translateText={tr}
         onOpenChange={(open) => {
           if (!open) setActiveItem(null);
         }}
         onConfirm={(entry) => {
           addItem(entry);
-          toast.success(`${t.added}: ${entry.name}`);
+          toast.success(`${t.added}: ${tr(entry.name)}`);
         }}
       />
     </div>

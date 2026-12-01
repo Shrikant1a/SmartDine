@@ -26,6 +26,7 @@ interface FoodDetailDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: (entry: Omit<CartEntry, "cartKey">) => void;
+  translateText?: (text: string) => string;
 }
 
 export function FoodDetailDialog({
@@ -34,8 +35,10 @@ export function FoodDetailDialog({
   open,
   onOpenChange,
   onConfirm,
+  translateText,
 }: FoodDetailDialogProps) {
   const { t } = useLanguage();
+  const tr = translateText ?? ((s: string) => s);
   const defaultVariant = useMemo(() => {
     if (!item || item.variants.length === 0) return null;
     if (initialEntry?.variantId) {
@@ -139,7 +142,7 @@ export function FoodDetailDialog({
           </div>
           <div className="flex items-center gap-2 pr-6">
             <VegIndicator isVeg={item.is_veg} />
-            <DialogTitle className="text-lg">{item.name}</DialogTitle>
+            <DialogTitle className="text-lg">{tr(item.name)}</DialogTitle>
             {item.is_recommended ? (
               <Badge variant="secondary" className="text-[11px]">
                 {t.chefsPick}
@@ -147,7 +150,7 @@ export function FoodDetailDialog({
             ) : null}
           </div>
           {item.description ? (
-            <DialogDescription>{item.description}</DialogDescription>
+            <DialogDescription>{tr(item.description)}</DialogDescription>
           ) : null}
         </DialogHeader>
 
@@ -173,7 +176,7 @@ export function FoodDetailDialog({
                       } ${!variant.is_available ? "cursor-not-allowed opacity-50" : ""}`}
                     >
                       <span className="font-medium">
-                        {variant.name}
+                        {tr(variant.name)}
                         {!variant.is_available ? ` (${t.unavailable})` : ""}
                       </span>
                       <span className="font-semibold">{formatINR(variant.price)}</span>
@@ -214,7 +217,7 @@ export function FoodDetailDialog({
                         >
                           {checked ? "✓" : ""}
                         </span>
-                        <span>{addon.name}</span>
+                        <span>{tr(addon.name)}</span>
                       </span>
                       <span className="text-muted-foreground">
                         +{formatINR(addon.price)}

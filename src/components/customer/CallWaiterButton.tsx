@@ -14,13 +14,14 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useLanguage } from "@/hooks/useLanguage";
 import { toast } from "sonner";
 
 const QUICK_REASONS = [
-  "Need water / glasses",
-  "Need cutlery / napkins",
-  "Ready to pay bill",
-  "Table assistance",
+  { en: "Need water / glasses", mr: "पाणी / ग्लास हवे आहेत" },
+  { en: "Need cutlery / napkins", mr: "चमचे / नॅपकिन्स हवे आहेत" },
+  { en: "Ready to pay bill", mr: "बिल भरायचे आहे" },
+  { en: "Table assistance", mr: "टेबलवर मदत हवी आहे" },
 ];
 
 export function CallWaiterButton({
@@ -30,6 +31,7 @@ export function CallWaiterButton({
   tableNumber: string;
   className?: string;
 }) {
+  const { lang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
@@ -84,7 +86,9 @@ export function CallWaiterButton({
           >
             <BellRing className="h-3.5 w-3.5 text-amber-600" />
             <span>
-              {cooldownSec > 0 ? `Waiter Notified (${cooldownSec}s)` : "Call Waiter"}
+              {cooldownSec > 0
+                ? `${t.waiterNotified} (${cooldownSec}s)`
+                : t.callWaiter}
             </span>
           </Button>
         }
@@ -94,10 +98,12 @@ export function CallWaiterButton({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <BellRing className="h-5 w-5 text-amber-600" />
-            Call Waiter • Table {tableNumber}
+            {t.callWaiter} • {t.table} {tableNumber}
           </DialogTitle>
           <DialogDescription>
-            Select a quick request or add an optional note for your server.
+            {lang === "mr"
+              ? "त्वरित विनंती निवडा किंवा वेटरसाठी सूचना लिहा."
+              : "Select a quick request or add an optional note for your server."}
           </DialogDescription>
         </DialogHeader>
 
@@ -105,23 +111,29 @@ export function CallWaiterButton({
           <div className="flex flex-wrap gap-1.5">
             {QUICK_REASONS.map((reason) => (
               <Button
-                key={reason}
+                key={reason.en}
                 type="button"
                 size="xs"
                 variant="outline"
                 disabled={sending}
-                onClick={() => void sendCall(reason)}
+                onClick={() => void sendCall(reason.en)}
               >
-                {reason}
+                {lang === "mr" ? reason.mr : reason.en}
               </Button>
             ))}
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="waiterNote">Custom Note (Optional)</Label>
+            <Label htmlFor="waiterNote">
+              {lang === "mr" ? "विशेष सूचना (पर्यायी)" : "Custom Note (Optional)"}
+            </Label>
             <Input
               id="waiterNote"
-              placeholder="e.g., Extra plates please"
+              placeholder={
+                lang === "mr"
+                  ? "उदा. जास्तीच्या प्लेट्स द्या"
+                  : "e.g., Extra plates please"
+              }
               maxLength={160}
               value={note}
               onChange={(e) => setNote(e.target.value)}
@@ -141,7 +153,7 @@ export function CallWaiterButton({
             ) : (
               <BellRing className="mr-2 h-4 w-4" />
             )}
-            Notify Waiter Now
+            {lang === "mr" ? "वेटरला आत्ता कळवा" : "Notify Waiter Now"}
           </Button>
         </DialogFooter>
       </DialogContent>
