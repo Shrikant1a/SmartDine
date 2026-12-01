@@ -57,10 +57,10 @@ export function OrdersManager({
   }, []);
 
   useEffect(() => {
-    // Live polling every 5 seconds for newly placed table orders
+    // Live polling every 30 seconds for newly placed table orders
     const interval = setInterval(() => {
       void fetchLatestOrders(false);
-    }, 5000);
+    }, 30000);
     return () => clearInterval(interval);
   }, [fetchLatestOrders]);
 
