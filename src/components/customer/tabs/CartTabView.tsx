@@ -15,6 +15,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { VegIndicator } from "@/components/customer/VegIndicator";
 import { useCartStore } from "@/hooks/useCartStore";
+import { useMenuTranslations } from "@/hooks/useMenuTranslations";
 import { calculateOrderPricing, formatINR } from "@/services/pricing";
 import { CUSTOMER_TRANSLATIONS, type Language } from "@/lib/i18n/customer";
 
@@ -30,6 +31,20 @@ export function CartTabView({ tableNumber, lang, onBackToMenu }: CartTabViewProp
   const updateQuantity = useCartStore((s) => s.updateQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
   const clearCart = useCartStore((s) => s.clearCart);
+
+  const cartTexts = useMemo(() => {
+    const list: string[] = [];
+    for (const entry of items) {
+      if (entry.name) list.push(entry.name);
+      if (entry.variantName) list.push(entry.variantName);
+      for (const a of entry.addons) {
+        if (a.name) list.push(a.name);
+      }
+    }
+    return list;
+  }, [items]);
+
+  const tr = useMenuTranslations(cartTexts, lang);
 
   const pricing = useMemo(() => {
     if (items.length === 0) return null;
@@ -110,15 +125,15 @@ export function CartTabView({ tableNumber, lang, onBackToMenu }: CartTabViewProp
                       <VegIndicator isVeg={entry.isVeg} />
                     </span>
                     <div>
-                      <h3 className="font-semibold text-sm leading-snug">{entry.name}</h3>
+                      <h3 className="font-semibold text-sm leading-snug">{tr(entry.name)}</h3>
                       {entry.variantName && (
                         <p className="text-xs text-muted-foreground">
-                          {entry.variantName}
+                          {tr(entry.variantName)}
                         </p>
                       )}
                       {entry.addons.length > 0 && (
                         <p className="text-[11px] text-muted-foreground">
-                          + {entry.addons.map((a) => a.name).join(", ")}
+                          + {entry.addons.map((a) => tr(a.name)).join(", ")}
                         </p>
                       )}
                       {entry.specialInstructions && (

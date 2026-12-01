@@ -80,6 +80,10 @@ export function useMenuTranslations(texts: string[], lang: Language) {
   const [cache, setCache] = useState<Record<string, string>>(() =>
     readCachedMap(),
   );
+  const cacheRef = useRef(cache);
+  useEffect(() => {
+    cacheRef.current = cache;
+  }, [cache]);
   const inFlightRef = useRef<Set<string>>(new Set());
 
   const normalizedTexts = useMemo(
@@ -93,31 +97,35 @@ export function useMenuTranslations(texts: string[], lang: Language) {
       ),
     [texts],
   );
+  const textsKey = useMemo(() => normalizedTexts.join("\0"), [normalizedTexts]);
 
   useEffect(() => {
     if (lang !== "mr") return;
 
+    const currentCache = cacheRef.current;
     const missing = normalizedTexts.filter(
-      (t) => !cache[t] && !inFlightRef.current.has(t),
+      (t) => !currentCache[t] && !inFlightRef.current.has(t),
     );
     if (missing.length === 0) return;
 
     missing.forEach((t) => inFlightRef.current.add(t));
 
-    let cancelled = false;
     void (async () => {
       try {
         const res = await fetch("/api/translate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ texts: missing.slice(0, 150), targetLang: "mr" }),
+          body: JSON.stringify({
+            texts: missing.slice(0, 150),
+            targetLang: "mr",
+          }),
         });
         if (!res.ok) return;
         const data = (await res.json()) as {
           translations?: Record<string, string>;
         };
         const incoming = data.translations;
-        if (!cancelled && incoming && Object.keys(incoming).length > 0) {
+        if (incoming && Object.keys(incoming).length > 0) {
           setCache((prev) => {
             const next = { ...prev, ...incoming };
             writeCachedMap(next);
@@ -130,11 +138,7 @@ export function useMenuTranslations(texts: string[], lang: Language) {
         missing.forEach((t) => inFlightRef.current.delete(t));
       }
     })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [lang, normalizedTexts, cache]);
+  }, [lang, textsKey, normalizedTexts]);
 
   const tr = useCallback(
     (text: string): string => {
