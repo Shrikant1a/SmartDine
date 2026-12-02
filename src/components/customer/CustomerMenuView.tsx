@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import {
   Flame,
@@ -34,6 +34,11 @@ import {
   getMarathiDishDescription,
   getMarathiDishDisplayName,
 } from "@/lib/i18n/marathi-voice";
+import {
+  buildTabUrl,
+  extractCustomerNavState,
+  parseTabFromSearch,
+} from "@/lib/navigation/customer-history";
 import type {
   CustomerMenuCatalog,
   MenuItemWithOptions,
@@ -58,6 +63,7 @@ export function CustomerMenuView({
 }: CustomerMenuViewProps) {
   const [splashFinished, setSplashFinished] = useState(false);
   const [activeTab, setActiveTab] = useState<CustomerTab>("menu");
+  const historyInitializedRef = useRef(false);
   const { lang, t } = useLanguage();
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
@@ -79,6 +85,118 @@ export function CustomerMenuView({
 
   // Keep welcome voice note active in background without displaying the button
   useWelcomeVoiceNote();
+
+  // Initialize browser history state & handle Android back / edge-swipe / forward
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    if (!historyInitializedRef.current) {
+      historyInitializedRef.current = true;
+      const initialTab = parseTabFromSearch(window.location.search);
+      if (initialTab !== "menu") {
+        setTimeout(() => setActiveTab(initialTab), 0);
+      }
+      const existingNav = extractCustomerNavState(window.history.state);
+      if (!existingNav) {
+        window.history.replaceState(
+          {
+            ...(window.history.state ?? {}),
+            __restivoNav: { tab: initialTab, dishId: null },
+          },
+          "",
+          window.location.href,
+        );
+      }
+    }
+
+    const handlePopState = (event: PopStateEvent) => {
+      const nav = extractCustomerNavState(event.state);
+      const nextTab = nav?.tab ?? parseTabFromSearch(window.location.search);
+      setActiveTab(nextTab);
+
+      if (nextTab !== "menu") {
+        stopAllMarathiFoodVoices();
+        setPlayingDishId(null);
+      }
+
+      if (nav?.dishId) {
+        const found = catalog.items.find((it) => it.id === nav.dishId) ?? null;
+        setAutoPlayVoice(false);
+        setActiveItem(found);
+      } else {
+        setActiveItem(null);
+        stopAllMarathiFoodVoices();
+        setPlayingDishId(null);
+      }
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, [catalog.items]);
+
+  const navigateTab = useCallback(
+    (nextTab: CustomerTab) => {
+      if (nextTab === activeTab && !activeItem) return;
+      if (nextTab !== "menu") {
+        stopAllMarathiFoodVoices();
+        setPlayingDishId(null);
+      }
+      setActiveItem(null);
+      setActiveTab(nextTab);
+
+      if (typeof window !== "undefined") {
+        const currentNav = extractCustomerNavState(window.history.state);
+        if (currentNav?.tab === nextTab && !currentNav.dishId) return;
+        const nextUrl = buildTabUrl(window.location.href, nextTab);
+        window.history.pushState(
+          {
+            ...(window.history.state ?? {}),
+            __restivoNav: { tab: nextTab, dishId: null },
+          },
+          "",
+          nextUrl,
+        );
+      }
+    },
+    [activeTab, activeItem],
+  );
+
+  const openDishModal = useCallback(
+    (item: MenuItemWithOptions, withVoice: boolean) => {
+      setAutoPlayVoice(withVoice);
+      setActiveItem(item);
+      if (typeof window !== "undefined") {
+        const currentNav = extractCustomerNavState(window.history.state);
+        if (currentNav?.dishId !== item.id) {
+          window.history.pushState(
+            {
+              ...(window.history.state ?? {}),
+              __restivoNav: { tab: "menu", dishId: item.id },
+            },
+            "",
+            window.location.href,
+          );
+        }
+      }
+    },
+    [],
+  );
+
+  const closeDishModal = useCallback(() => {
+    stopAllMarathiFoodVoices();
+    setPlayingDishId(null);
+    if (typeof window !== "undefined") {
+      const currentNav = extractCustomerNavState(window.history.state);
+      if (currentNav?.dishId) {
+        // Pop the modal history entry so Android back stays synchronized
+        window.history.back();
+        return;
+      }
+    }
+    setActiveItem(null);
+  }, []);
 
   // Set table context and ensure session cookie / verification
   useEffect(() => {
@@ -184,8 +302,7 @@ export function CustomerMenuView({
   }, [catalog.items, selectedCategory, dietFilter, searchQuery, tr]);
 
   function openDishWithVoice(item: MenuItemWithOptions) {
-    setAutoPlayVoice(lang === "mr");
-    setActiveItem(item);
+    openDishModal(item, lang === "mr");
   }
 
   function handleQuickAdd(e: React.MouseEvent, item: MenuItemWithOptions) {
@@ -194,8 +311,7 @@ export function CustomerMenuView({
 
     // Do not trigger voice playback when customer clicks + Add
     if (item.variants.length > 0 || item.addons.length > 0) {
-      setAutoPlayVoice(false);
-      setActiveItem(item);
+      openDishModal(item, false);
       return;
     }
 
@@ -508,7 +624,7 @@ export function CustomerMenuView({
         <CartTabView
           tableNumber={table.table_number}
           lang={lang}
-          onBackToMenu={() => setActiveTab("menu")}
+          onBackToMenu={() => navigateTab("menu")}
         />
       )}
 
@@ -518,7 +634,7 @@ export function CustomerMenuView({
           tableNumber={table.table_number}
           qrToken={qrToken}
           lang={lang}
-          onExploreMenu={() => setActiveTab("menu")}
+          onExploreMenu={() => navigateTab("menu")}
         />
       )}
 
@@ -528,7 +644,7 @@ export function CustomerMenuView({
           tableNumber={table.table_number}
           qrToken={qrToken}
           lang={lang}
-          onExploreMenu={() => setActiveTab("menu")}
+          onExploreMenu={() => navigateTab("menu")}
         />
       )}
 
@@ -550,8 +666,7 @@ export function CustomerMenuView({
         onPlayingDishChange={setPlayingDishId}
         onOpenChange={(open) => {
           if (!open) {
-            setActiveItem(null);
-            setPlayingDishId(null);
+            closeDishModal();
           }
         }}
         onConfirm={(entry) => {
@@ -564,13 +679,7 @@ export function CustomerMenuView({
     {/* FIXED 5-TAB NATIVE BOTTOM NAVIGATION BAR (Outside scrolling container to stay pinned to viewport) */}
     <CustomerBottomNav
       activeTab={activeTab}
-      onTabChange={(tab) => {
-        if (tab !== "menu") {
-          stopAllMarathiFoodVoices();
-          setPlayingDishId(null);
-        }
-        setActiveTab(tab);
-      }}
+      onTabChange={navigateTab}
       lang={lang}
     />
     </>
