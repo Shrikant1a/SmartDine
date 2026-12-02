@@ -13,7 +13,13 @@ import {
 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -176,6 +182,9 @@ export function CheckoutClientView({
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">{t.yourDetails}</CardTitle>
+          <CardDescription className="text-xs leading-relaxed">
+            {t.yourDetailsSubtitle}
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -204,13 +213,17 @@ export function CheckoutClientView({
             <Label htmlFor="orderNotes">{t.specialInstructions}</Label>
             <Textarea
               id="orderNotes"
-              placeholder={t.notePlaceholder}
+              placeholder={t.checkoutNotePlaceholder}
               maxLength={300}
               rows={2}
               value={specialInstructions}
               onChange={(e) => setSpecialInstructions(e.target.value)}
             />
           </div>
+          <p className="flex items-center gap-1.5 pt-0.5 text-[11px] text-muted-foreground">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-amber-500" />
+            <span>{t.privacyNote}</span>
+          </p>
           {customerPhone.trim().length >= 10 ? (
             <label className="flex items-center gap-2 text-xs text-muted-foreground">
               <input

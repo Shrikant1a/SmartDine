@@ -89,10 +89,13 @@ export interface CustomerTranslations {
   payAtCounterCash: string;
   payOnlineUpi: string;
   yourDetails: string;
+  yourDetailsSubtitle: string;
   name: string;
   namePlaceholder: string;
   phone: string;
   phonePlaceholder: string;
+  checkoutNotePlaceholder: string;
+  privacyNote: string;
   whatsappBillUpdates: string;
   placingOrder: string;
   confirmOrder: string;
@@ -197,11 +200,16 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     paymentMethod: "Payment Method",
     payAtCounterCash: "Cash / Pay at Counter",
     payOnlineUpi: "Online Payment (UPI, Cards)",
-    yourDetails: "Your Details",
+    yourDetails: "Almost There! 🍽️",
+    yourDetailsSubtitle:
+      "Please share your details below so we can confirm your order and serve you better.",
     name: "Your Name",
-    namePlaceholder: "Enter your name",
+    namePlaceholder: "Enter your full name",
     phone: "Phone Number",
-    phonePlaceholder: "10-digit mobile number",
+    phonePlaceholder: "Enter your 10-digit mobile number",
+    checkoutNotePlaceholder:
+      "Any special requests? (e.g., less spicy, extra sauce, no onion)",
+    privacyNote: "Your information is used only for order-related communication.",
     whatsappBillUpdates: "Send bill & updates on WhatsApp",
     placingOrder: "Placing Order...",
     confirmOrder: "Confirm & Place Order",
@@ -304,11 +312,16 @@ export const CUSTOMER_TRANSLATIONS: Record<Language, CustomerTranslations> = {
     paymentMethod: "पेमेंट पद्धत",
     payAtCounterCash: "टेबलवर रोख / काउंटरवर पैसे द्या",
     payOnlineUpi: "ऑनलाइन पेमेंट (UPI, QR, कार्ड्स)",
-    yourDetails: "तुमची माहिती",
+    yourDetails: "जवळपास झालेच! 🍽️",
+    yourDetailsSubtitle:
+      "तुमची ऑर्डर निश्चित करण्यासाठी आणि उत्तम सेवा देण्यासाठी कृपया खालील माहिती भरा.",
     name: "तुमचे नाव",
-    namePlaceholder: "नाव टाका",
+    namePlaceholder: "तुमचे पूर्ण नाव टाका",
     phone: "मोबाईल नंबर",
-    phonePlaceholder: "१० अंकी मोबाईल नंबर",
+    phonePlaceholder: "तुमचा १० अंकी मोबाईल नंबर टाका",
+    checkoutNotePlaceholder:
+      "काही विशेष सूचना आहेत का? (उदा. कमी तिखट, जादा सॉस, कांदा नको)",
+    privacyNote: "तुमची माहिती फक्त ऑर्डरसंबंधित संपर्कासाठीच वापरली जाते.",
     whatsappBillUpdates: "व्हॉट्सॲपवर बिल व थेट अपडेट्स पाठवा",
     placingOrder: "ऑर्डर नोंदवत आहे...",
     confirmOrder: "ऑर्डर निश्चित करा",
