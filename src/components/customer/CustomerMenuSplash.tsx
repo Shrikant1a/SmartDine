@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { Sparkles, UtensilsCrossed, Volume2 } from "lucide-react";
+import { Sparkles, UtensilsCrossed } from "lucide-react";
 import { CUSTOMER_TRANSLATIONS, type Language } from "@/lib/i18n/customer";
 import { useLanguage } from "@/hooks/useLanguage";
 import { LanguageSwitcher } from "@/components/shared/LanguageSwitcher";
@@ -88,20 +88,12 @@ export function CustomerMenuSplash({
       {/* Ambient background glow */}
       <div className="absolute h-80 w-80 rounded-full bg-amber-500/15 blur-3xl pointer-events-none animate-pulse" />
 
-      {/* Top Floating Controls: Quick Language Switcher & Voice on Splash */}
+      {/* Top Floating Controls: Quick Language Switcher */}
       <div
         className="absolute top-4 inset-x-4 z-20 flex items-center justify-between"
         onClick={(e) => e.stopPropagation()}
       >
         <LanguageSwitcher variant="pill" />
-        <button
-          type="button"
-          onClick={() => void play(true)}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-background/80 backdrop-blur px-3 py-1 text-xs font-semibold text-amber-700 shadow-xs hover:bg-background dark:text-amber-300"
-        >
-          <Volume2 className="h-3.5 w-3.5 text-amber-600" />
-          <span>{t.listenAshokSarafVoice}</span>
-        </button>
       </div>
 
       <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-sm w-full">
@@ -153,35 +145,6 @@ export function CustomerMenuSplash({
             <span>
               {displayTable} • {t.digitalMenu}
             </span>
-          </div>
-        </div>
-
-        {/* Ashok Saraf "Welcome to Dhamalwadi" Voice Card */}
-        <div
-          className={`mt-5 w-full transition-all duration-700 delay-150 ease-out ${
-            phase === "enter"
-              ? "opacity-0 scale-90"
-              : "opacity-100 scale-100"
-          }`}
-        >
-          <div className="relative flex items-center justify-center gap-3 rounded-2xl border border-amber-500/40 bg-card/85 p-3.5 shadow-lg backdrop-blur-md">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 text-white shadow-md">
-              <Volume2 className="h-5 w-5 animate-pulse" />
-            </div>
-
-            <div className="text-left">
-              <p className="text-xs font-bold text-foreground flex items-center gap-1.5">
-                <span>&ldquo;Welcome to Dhamalwadi!&rdquo;</span>
-                <span className="flex items-center gap-0.5 ml-1">
-                  <span className="h-1.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "0ms" }} />
-                  <span className="h-2.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "150ms" }} />
-                  <span className="h-1.5 w-0.5 rounded-full bg-amber-500 animate-bounce" style={{ animationDelay: "300ms" }} />
-                </span>
-              </p>
-              <p className="text-[11px] text-muted-foreground">
-                {lang === "mr" ? "अशोक सराफ यांच्या आवाजात स्वागत" : "Ashok Saraf Style Greeting"}
-              </p>
-            </div>
           </div>
         </div>
 
