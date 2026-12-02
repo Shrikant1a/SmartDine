@@ -9,6 +9,8 @@ export interface TableSessionPayload {
   restaurantId: string;
   tableNumber: string;
   tokenVersion: number;
+  sessionId?: string;
+  gpsVerified?: boolean;
   exp: number;
 }
 

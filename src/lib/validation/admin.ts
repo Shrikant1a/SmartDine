@@ -72,22 +72,39 @@ export const staffUpdateSchema = z.object({
     .or(z.literal("")),
 });
 
-export const restaurantSettingsSchema = z.object({
-  name: sanitizedTextSchema(120).pipe(z.string().min(2)),
-  description: sanitizedTextSchema(400).optional().or(z.literal("")),
-  address: sanitizedTextSchema(240).optional().or(z.literal("")),
-  phone: sanitizedTextSchema(25).optional().or(z.literal("")),
-  logoUrl: z.string().trim().url("Invalid logo URL").optional().or(z.literal("")),
-  gstNumber: sanitizedTextSchema(30).optional().or(z.literal("")),
-  defaultGstPercent: z.number().min(0).max(28),
-  serviceChargePercent: z.number().min(0).max(20),
-  wifiSsid: sanitizedTextSchema(80).optional().or(z.literal("")),
-  wifiPassword: sanitizedTextSchema(80).optional().or(z.literal("")),
-  googleReviewUrl: z.string().trim().url("Invalid Google Review URL").optional().or(z.literal("")),
-  ownerWhatsapp: sanitizedTextSchema(20).optional().or(z.literal("")),
-  kitchenWhatsapp: sanitizedTextSchema(20).optional().or(z.literal("")),
-  isOpen: z.boolean(),
-});
+export const restaurantSettingsSchema = z
+  .object({
+    name: sanitizedTextSchema(120).pipe(z.string().min(2)),
+    description: sanitizedTextSchema(400).optional().or(z.literal("")),
+    address: sanitizedTextSchema(240).optional().or(z.literal("")),
+    phone: sanitizedTextSchema(25).optional().or(z.literal("")),
+    logoUrl: z.string().trim().url("Invalid logo URL").optional().or(z.literal("")),
+    gstNumber: sanitizedTextSchema(30).optional().or(z.literal("")),
+    defaultGstPercent: z.number().min(0).max(28),
+    serviceChargePercent: z.number().min(0).max(20),
+    wifiSsid: sanitizedTextSchema(80).optional().or(z.literal("")),
+    wifiPassword: sanitizedTextSchema(80).optional().or(z.literal("")),
+    googleReviewUrl: z.string().trim().url("Invalid Google Review URL").optional().or(z.literal("")),
+    ownerWhatsapp: sanitizedTextSchema(20).optional().or(z.literal("")),
+    kitchenWhatsapp: sanitizedTextSchema(20).optional().or(z.literal("")),
+    isOpen: z.boolean(),
+    latitude: z.number().min(-90).max(90).nullable().optional(),
+    longitude: z.number().min(-180).max(180).nullable().optional(),
+    allowedRadiusMeters: z.number().int().min(10).max(5000).default(50),
+    maxGpsAccuracyMeters: z.number().int().min(5).max(500).default(30),
+    sessionExpiryMinutes: z.number().int().min(5).max(480).default(30),
+    gpsVerificationEnabled: z.boolean().default(false),
+  })
+  .refine(
+    (data) =>
+      !data.gpsVerificationEnabled ||
+      (typeof data.latitude === "number" && typeof data.longitude === "number"),
+    {
+      message:
+        "Valid restaurant latitude and longitude are required when GPS verification is enabled.",
+      path: ["latitude"],
+    },
+  );
 
 export const markPaymentPaidSchema = z.object({
   paymentStatus: z.enum(["paid", "refunded"]),

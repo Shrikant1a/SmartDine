@@ -1,5 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getVerifiedTableSession } from "@/lib/security/table-session";
+import {
+  getVerifiedTableSession,
+  inspectVerifiedTableSession,
+} from "@/lib/security/table-session";
+import { logLocationSecurityEvent } from "@/lib/security/location-sessions";
 import { createOrderSchema } from "@/lib/validation/order";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "@/lib/security/rate-limit";
@@ -9,13 +13,34 @@ import type { Order, OrderItem } from "@/types/database";
 
 export async function POST(request: NextRequest) {
   try {
-    const session = await getVerifiedTableSession();
-    if (!session) {
+    const admin = createSupabaseAdminClient();
+    const sessionCheck = await inspectVerifiedTableSession();
+    if (!sessionCheck.valid || !sessionCheck.session) {
+      const { data: rest } = await admin
+        .from("restaurants")
+        .select("id")
+        .limit(1)
+        .maybeSingle();
+      if (rest?.id) {
+        await logLocationSecurityEvent({
+          restaurantId: rest.id,
+          eventType: "unverified_order_blocked",
+          details: `Blocked unverified order attempt (${sessionCheck.reason ?? "missing"})`,
+        });
+      }
       return NextResponse.json(
-        { error: "Your table session has expired. Please scan your table QR code again." },
+        {
+          error:
+            sessionCheck.reason === "session_expired"
+              ? "Your ordering session has expired. Please verify your table location again."
+              : "Location and table verification required before placing an order.",
+          code: sessionCheck.reason?.toUpperCase() ?? "SESSION_REQUIRED",
+        },
         { status: 401 },
       );
     }
+
+    const session = sessionCheck.session;
 
     // Rate limit per table: max 5 order placements per 10 minutes
     const limit = checkRateLimit(`order:${session.tableId}`, 5, 10 * 60 * 1000);
@@ -29,6 +54,27 @@ export async function POST(request: NextRequest) {
     }
 
     const body = await request.json().catch(() => null);
+    if (
+      body &&
+      typeof body === "object" &&
+      (("tableId" in body && body.tableId && body.tableId !== session.tableId) ||
+        ("restaurantId" in body &&
+          body.restaurantId &&
+          body.restaurantId !== session.restaurantId))
+    ) {
+      await logLocationSecurityEvent({
+        restaurantId: session.restaurantId,
+        tableId: session.tableId,
+        tableNumber: session.tableNumber,
+        eventType: "unverified_order_blocked",
+        details: "Blocked order attempt with mismatched tableId or restaurantId",
+      });
+      return NextResponse.json(
+        { error: "Session does not match the requested table." },
+        { status: 403 },
+      );
+    }
+
     const parsed = createOrderSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -52,7 +98,6 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    const admin = createSupabaseAdminClient();
     const { data: createdOrder, error } = await admin.rpc("create_order_atomic", {
       p_restaurant_id: session.restaurantId,
       p_table_id: session.tableId,
@@ -69,11 +114,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: message }, { status: 400 });
     }
 
+    const orderUpdates: { whatsapp_consent?: boolean; table_session_id?: string } = {};
     if (parsed.data.whatsappConsent) {
-      await admin
-        .from("orders")
-        .update({ whatsapp_consent: true })
-        .eq("id", createdOrder.id);
+      orderUpdates.whatsapp_consent = true;
+    }
+    if (session.sessionId) {
+      orderUpdates.table_session_id = session.sessionId;
+    }
+    if (Object.keys(orderUpdates).length > 0) {
+      await admin.from("orders").update(orderUpdates).eq("id", createdOrder.id);
     }
 
     // Dispatch WhatsApp alerts (new order + low stock) safely without failing order response

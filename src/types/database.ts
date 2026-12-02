@@ -23,6 +23,12 @@ export interface Restaurant {
   owner_whatsapp: string | null;
   kitchen_whatsapp: string | null;
   is_open: boolean;
+  latitude: number | null;
+  longitude: number | null;
+  allowed_radius_meters: number;
+  max_gps_accuracy_meters: number;
+  session_expiry_minutes: number;
+  gps_verification_enabled: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -233,6 +239,44 @@ export interface AuditLog {
   old_values: Record<string, unknown> | null;
   new_values: Record<string, unknown> | null;
   ip_address: string | null;
+  created_at: string;
+}
+
+export type LocationSecurityEventType =
+  | "location_verified"
+  | "location_failed"
+  | "blocked_outside_radius"
+  | "poor_accuracy"
+  | "permission_denied"
+  | "invalid_qr"
+  | "session_expired"
+  | "unverified_order_blocked";
+
+export interface TableSessionRecord {
+  id: string;
+  restaurant_id: string;
+  table_id: string;
+  token_version: number;
+  session_token_hash: string;
+  verification_status: "verified" | "bypassed_disabled" | "revoked" | "expired";
+  session_status: "active" | "expired" | "revoked";
+  distance_meters: number | null;
+  accuracy_meters: number | null;
+  expires_at: string;
+  last_verified_at: string;
+  created_at: string;
+}
+
+export interface LocationSecurityLog {
+  id: string;
+  restaurant_id: string;
+  table_id: string | null;
+  table_number: string | null;
+  event_type: LocationSecurityEventType;
+  distance_meters: number | null;
+  accuracy_meters: number | null;
+  configured_radius_meters: number | null;
+  details: string | null;
   created_at: string;
 }
 

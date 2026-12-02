@@ -47,6 +47,12 @@ export async function PATCH(request: NextRequest) {
         owner_whatsapp: parsed.data.ownerWhatsapp || null,
         kitchen_whatsapp: parsed.data.kitchenWhatsapp || null,
         is_open: parsed.data.isOpen,
+        latitude: parsed.data.latitude ?? null,
+        longitude: parsed.data.longitude ?? null,
+        allowed_radius_meters: parsed.data.allowedRadiusMeters,
+        max_gps_accuracy_meters: parsed.data.maxGpsAccuracyMeters,
+        session_expiry_minutes: parsed.data.sessionExpiryMinutes,
+        gps_verification_enabled: parsed.data.gpsVerificationEnabled,
       })
       .eq("id", session.staff.restaurant_id)
       .select("*")

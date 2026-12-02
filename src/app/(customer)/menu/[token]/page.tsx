@@ -9,6 +9,8 @@ import { CustomerMenuView } from "@/components/customer/CustomerMenuView";
 import { CustomerMenuLoadingFallback } from "@/components/customer/CustomerMenuLoadingFallback";
 import { ErrorState } from "@/components/shared/ErrorState";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { inspectVerifiedTableSession } from "@/lib/security/table-session";
 
 async function TableMenuLoader({
   params,
@@ -63,7 +65,34 @@ async function TableMenuLoader({
     );
   }
 
-  return <CustomerMenuView qrToken={parsed.data} table={table} catalog={catalog} />;
+  const admin = createSupabaseAdminClient();
+  const [restSecurityRes, sessionCheck] = await Promise.all([
+    admin
+      .from("restaurants")
+      .select("gps_verification_enabled")
+      .eq("id", table.restaurant_id)
+      .maybeSingle(),
+    inspectVerifiedTableSession(),
+  ]);
+
+  const gpsVerificationEnabled = Boolean(
+    restSecurityRes.data?.gps_verification_enabled,
+  );
+  const initialLocationVerified =
+    !gpsVerificationEnabled ||
+    (sessionCheck.valid &&
+      sessionCheck.session?.tableId === table.id &&
+      sessionCheck.session?.tokenVersion === table.token_version);
+
+  return (
+    <CustomerMenuView
+      qrToken={parsed.data}
+      table={table}
+      catalog={catalog}
+      gpsVerificationEnabled={gpsVerificationEnabled}
+      initialLocationVerified={initialLocationVerified}
+    />
+  );
 }
 
 export default function CustomerMenuByTokenPage({

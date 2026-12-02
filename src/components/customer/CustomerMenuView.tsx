@@ -16,6 +16,7 @@ import { VegIndicator } from "@/components/customer/VegIndicator";
 import { WifiDialogButton } from "@/components/customer/WifiDialogButton";
 import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 import { FoodDetailDialog } from "@/components/customer/FoodDetailDialog";
+import { LocationVerificationGate } from "@/components/customer/LocationVerificationGate";
 import { CustomerBottomNav, type CustomerTab } from "@/components/customer/CustomerBottomNav";
 import { CustomerMenuSplash } from "@/components/customer/CustomerMenuSplash";
 import { useWelcomeVoiceNote } from "@/hooks/useWelcomeVoiceNote";
@@ -38,12 +39,16 @@ interface CustomerMenuViewProps {
   qrToken: string;
   table: ResolvedTableInfo;
   catalog: CustomerMenuCatalog;
+  gpsVerificationEnabled?: boolean;
+  initialLocationVerified?: boolean;
 }
 
 export function CustomerMenuView({
   qrToken,
   table,
   catalog,
+  gpsVerificationEnabled = false,
+  initialLocationVerified = true,
 }: CustomerMenuViewProps) {
   const [splashFinished, setSplashFinished] = useState(false);
   const [activeTab, setActiveTab] = useState<CustomerTab>("menu");
@@ -52,7 +57,13 @@ export function CustomerMenuView({
   const [searchQuery, setSearchQuery] = useState("");
   const [dietFilter, setDietFilter] = useState<"all" | "veg" | "non-veg">("all");
   const [activeItem, setActiveItem] = useState<MenuItemWithOptions | null>(null);
-  const [sessionReady, setSessionReady] = useState(true);
+  const [locationVerified, setLocationVerified] = useState(
+    !gpsVerificationEnabled || initialLocationVerified,
+  );
+  const [sessionExpired, setSessionExpired] = useState(false);
+  const [sessionReady, setSessionReady] = useState(
+    !gpsVerificationEnabled || initialLocationVerified,
+  );
 
   // Atomic selectors from Zustand store
   const setTableContext = useCartStore((s) => s.setTableContext);
@@ -61,17 +72,42 @@ export function CustomerMenuView({
   // Keep welcome voice note active in background without displaying the button
   useWelcomeVoiceNote();
 
-  // Set table context and ensure session cookie in the background
+  // Set table context and ensure session cookie / verification
   useEffect(() => {
     const path = qrToken ? `/menu/${qrToken}` : "/menu";
     setTableContext(table.id, table.table_number, path);
     if (!qrToken) return;
 
-    if (typeof document !== "undefined" && document.cookie.includes("smartdine_table_session")) {
-      return;
+    let cancelled = false;
+    if (gpsVerificationEnabled) {
+      if (locationVerified) {
+        fetch("/api/security/verify-session", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ token: qrToken }),
+        })
+          .then(async (res) => {
+            if (cancelled) return;
+            if (res.ok) {
+              setSessionReady(true);
+            } else {
+              const data = (await res.json().catch(() => ({}))) as {
+                reason?: string;
+              };
+              setSessionExpired(data.reason === "session_expired");
+              setLocationVerified(false);
+              setSessionReady(false);
+            }
+          })
+          .catch(() => {
+            // keep current state on transient network errors
+          });
+      }
+      return () => {
+        cancelled = true;
+      };
     }
 
-    let cancelled = false;
     fetch("/api/table/resolve", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -87,7 +123,14 @@ export function CustomerMenuView({
     return () => {
       cancelled = true;
     };
-  }, [qrToken, table.id, table.table_number, setTableContext]);
+  }, [
+    qrToken,
+    table.id,
+    table.table_number,
+    setTableContext,
+    gpsVerificationEnabled,
+    locationVerified,
+  ]);
 
   const translatableTexts = useMemo(() => {
     const list: string[] = [];
@@ -135,6 +178,22 @@ export function CustomerMenuView({
   function handleQuickOrModal(item: MenuItemWithOptions) {
     if (!item.is_available || item.stock_qty === 0) return;
     setActiveItem(item);
+  }
+
+  if (gpsVerificationEnabled && !locationVerified && qrToken) {
+    return (
+      <LocationVerificationGate
+        qrToken={qrToken}
+        restaurantName={catalog.restaurant.name}
+        tableNumber={table.table_number}
+        initialState={sessionExpired ? "session_expired" : "verifying_qr"}
+        onVerified={() => {
+          setLocationVerified(true);
+          setSessionExpired(false);
+          setSessionReady(true);
+        }}
+      />
+    );
   }
 
   return (
@@ -284,7 +343,7 @@ export function CustomerMenuView({
                     ? Math.min(...item.variants.map((v) => v.price))
                     : item.base_price;
 
-                return (
+  return (
                   <Card
                     key={item.id}
                     className={`overflow-hidden transition ${

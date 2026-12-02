@@ -17,27 +17,34 @@ export async function POST(request: NextRequest) {
     }
 
     let session = await getVerifiedTableSession();
+    const admin = createSupabaseAdminClient();
     if (!session && parsed.data.token) {
       const resolved = await resolveTableByRawToken(parsed.data.token);
       if (resolved) {
-        session = {
-          tableId: resolved.id,
-          restaurantId: resolved.restaurant_id,
-          tableNumber: resolved.table_number,
-          tokenVersion: resolved.token_version,
-          exp: Math.floor(Date.now() / 1000) + 3600 * 4,
-        };
+        const { data: rest } = await admin
+          .from("restaurants")
+          .select("gps_verification_enabled")
+          .eq("id", resolved.restaurant_id)
+          .maybeSingle();
+        if (!rest?.gps_verification_enabled) {
+          session = {
+            tableId: resolved.id,
+            restaurantId: resolved.restaurant_id,
+            tableNumber: resolved.table_number,
+            tokenVersion: resolved.token_version,
+            exp: Math.floor(Date.now() / 1000) + 3600 * 4,
+          };
+        }
       }
     }
 
     if (!session) {
       return NextResponse.json(
-        { error: "Please scan your table QR code before calling a waiter." },
+        { error: "Please scan your table QR code and verify location before calling a waiter." },
         { status: 401 },
       );
     }
 
-    const admin = createSupabaseAdminClient();
     const { data: recentCalls } = await admin
       .from("waiter_calls")
       .select("id, status, created_at")

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2, Save } from "lucide-react";
+import { Crosshair, Loader2, MapPin, Save, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -43,10 +43,75 @@ export function SettingsManager({
     restaurant.kitchen_whatsapp ?? "",
   );
   const [isOpen, setIsOpen] = useState(restaurant.is_open);
+  const [latitude, setLatitude] = useState(
+    restaurant.latitude !== null && restaurant.latitude !== undefined
+      ? String(restaurant.latitude)
+      : "",
+  );
+  const [longitude, setLongitude] = useState(
+    restaurant.longitude !== null && restaurant.longitude !== undefined
+      ? String(restaurant.longitude)
+      : "",
+  );
+  const [allowedRadiusMeters, setAllowedRadiusMeters] = useState(
+    String(restaurant.allowed_radius_meters ?? 50),
+  );
+  const [maxGpsAccuracyMeters, setMaxGpsAccuracyMeters] = useState(
+    String(restaurant.max_gps_accuracy_meters ?? 30),
+  );
+  const [sessionExpiryMinutes, setSessionExpiryMinutes] = useState(
+    String(restaurant.session_expiry_minutes ?? 30),
+  );
+  const [gpsVerificationEnabled, setGpsVerificationEnabled] = useState(
+    Boolean(restaurant.gps_verification_enabled),
+  );
+  const [capturingGps, setCapturingGps] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  function handleCaptureCurrentLocation() {
+    if (typeof navigator === "undefined" || !("geolocation" in navigator)) {
+      toast.error("Browser geolocation is not supported on this device.");
+      return;
+    }
+    setCapturingGps(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setLatitude(pos.coords.latitude.toFixed(6));
+        setLongitude(pos.coords.longitude.toFixed(6));
+        setCapturingGps(false);
+        toast.success(
+          `Captured location (±${Math.round(pos.coords.accuracy)}m accuracy)`,
+        );
+      },
+      (err) => {
+        setCapturingGps(false);
+        toast.error(
+          err.message ||
+            "Could not capture current location. Please allow location permission.",
+        );
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 },
+    );
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
+    const parsedLat = latitude.trim() ? Number(latitude.trim()) : null;
+    const parsedLng = longitude.trim() ? Number(longitude.trim()) : null;
+
+    if (
+      gpsVerificationEnabled &&
+      (parsedLat === null ||
+        parsedLng === null ||
+        Number.isNaN(parsedLat) ||
+        Number.isNaN(parsedLng))
+    ) {
+      toast.error(
+        "Please enter or capture valid restaurant latitude & longitude before enabling GPS verification.",
+      );
+      return;
+    }
+
     setSaving(true);
     try {
       const res = await fetch("/api/admin/settings", {
@@ -67,6 +132,12 @@ export function SettingsManager({
           ownerWhatsapp,
           kitchenWhatsapp,
           isOpen,
+          latitude: parsedLat,
+          longitude: parsedLng,
+          allowedRadiusMeters: Number(allowedRadiusMeters) || 50,
+          maxGpsAccuracyMeters: Number(maxGpsAccuracyMeters) || 30,
+          sessionExpiryMinutes: Number(sessionExpiryMinutes) || 30,
+          gpsVerificationEnabled,
         }),
       });
       const data = await res.json();
@@ -235,6 +306,127 @@ export function SettingsManager({
               onChange={(e) => setGoogleReviewUrl(e.target.value)}
             />
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-500/10 text-teal-600 dark:text-teal-400">
+                <MapPin className="h-4 w-4" />
+              </div>
+              <div>
+                <CardTitle className="text-base">
+                  Restaurant Location Security (GPS)
+                </CardTitle>
+                <p className="text-xs text-muted-foreground">
+                  Restrict QR table ordering to customers physically near the restaurant.
+                </p>
+              </div>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={capturingGps}
+              onClick={handleCaptureCurrentLocation}
+              className="gap-1.5"
+            >
+              {capturingGps ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Crosshair className="h-3.5 w-3.5 text-teal-600" />
+              )}
+              Capture Current Location
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <label className="flex items-center justify-between gap-3 rounded-lg border p-3 cursor-pointer hover:bg-muted/30">
+            <div className="flex items-center gap-2.5">
+              <ShieldCheck className="h-4 w-4 text-teal-600 shrink-0" />
+              <div>
+                <p className="text-sm font-medium">
+                  Enable GPS Location Verification
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  When enabled, customers must verify they are within the allowed radius after scanning a table QR code.
+                </p>
+              </div>
+            </div>
+            <input
+              type="checkbox"
+              checked={gpsVerificationEnabled}
+              onChange={(e) => setGpsVerificationEnabled(e.target.checked)}
+              className="h-4 w-4 accent-teal-600"
+            />
+          </label>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="rLat">Restaurant Latitude</Label>
+              <Input
+                id="rLat"
+                type="number"
+                step="any"
+                placeholder="e.g. 19.076090"
+                value={latitude}
+                onChange={(e) => setLatitude(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="rLng">Restaurant Longitude</Label>
+              <Input
+                id="rLng"
+                type="number"
+                step="any"
+                placeholder="e.g. 72.877426"
+                value={longitude}
+                onChange={(e) => setLongitude(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="rRadius">Allowed Radius (metres)</Label>
+              <Input
+                id="rRadius"
+                type="number"
+                min={10}
+                max={5000}
+                value={allowedRadiusMeters}
+                onChange={(e) => setAllowedRadiusMeters(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="rAccuracy">Max GPS Accuracy (metres)</Label>
+              <Input
+                id="rAccuracy"
+                type="number"
+                min={5}
+                max={500}
+                value={maxGpsAccuracyMeters}
+                onChange={(e) => setMaxGpsAccuracyMeters(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="rSessExp">Session Expiry (minutes)</Label>
+              <Input
+                id="rSessExp"
+                type="number"
+                min={5}
+                max={480}
+                value={sessionExpiryMinutes}
+                onChange={(e) => setSessionExpiryMinutes(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <p className="text-[11px] text-muted-foreground">
+            Note: Browser GPS verification acts as a location-based access control layer for permanent table QR codes. Client-side GPS readings can still be spoofed on rooted/developer devices.
+          </p>
         </CardContent>
       </Card>
       </form>
