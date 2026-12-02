@@ -612,15 +612,25 @@ export function MenuManager({
             </div>
 
             <div className="flex flex-wrap gap-4 text-xs">
-              <label className="flex items-center gap-1.5">
+              <label className="flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isVeg}
-                  onChange={(e) => setIsVeg(e.target.checked)}
+                  onChange={() => setIsVeg(true)}
                 />
+                <VegIndicator isVeg={true} />
                 Vegetarian
               </label>
-              <label className="flex items-center gap-1.5">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={!isVeg}
+                  onChange={() => setIsVeg(false)}
+                />
+                <VegIndicator isVeg={false} />
+                Non-vegetarian
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={isRecommended}
