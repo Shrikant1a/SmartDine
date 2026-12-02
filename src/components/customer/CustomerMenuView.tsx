@@ -7,6 +7,7 @@ import {
   Search,
   Sparkles,
   UtensilsCrossed,
+  Volume2,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,11 @@ import { useCartStore } from "@/hooks/useCartStore";
 import { formatINR } from "@/services/pricing";
 import { useLanguage } from "@/hooks/useLanguage";
 import { useMenuTranslations } from "@/hooks/useMenuTranslations";
+import { stopAllMarathiFoodVoices } from "@/hooks/useMarathiFoodVoice";
+import {
+  getMarathiDishDescription,
+  getMarathiDishDisplayName,
+} from "@/lib/i18n/marathi-voice";
 import type {
   CustomerMenuCatalog,
   MenuItemWithOptions,
@@ -57,6 +63,8 @@ export function CustomerMenuView({
   const [searchQuery, setSearchQuery] = useState("");
   const [dietFilter, setDietFilter] = useState<"all" | "veg" | "non-veg">("all");
   const [activeItem, setActiveItem] = useState<MenuItemWithOptions | null>(null);
+  const [autoPlayVoice, setAutoPlayVoice] = useState(false);
+  const [playingDishId, setPlayingDishId] = useState<string | null>(null);
   const [locationVerified, setLocationVerified] = useState(
     !gpsVerificationEnabled || initialLocationVerified,
   );
@@ -175,9 +183,38 @@ export function CustomerMenuView({
     });
   }, [catalog.items, selectedCategory, dietFilter, searchQuery, tr]);
 
-  function handleQuickOrModal(item: MenuItemWithOptions) {
-    if (!item.is_available || item.stock_qty === 0) return;
+  function openDishWithVoice(item: MenuItemWithOptions) {
+    setAutoPlayVoice(lang === "mr");
     setActiveItem(item);
+  }
+
+  function handleQuickAdd(e: React.MouseEvent, item: MenuItemWithOptions) {
+    e.stopPropagation();
+    if (!item.is_available || item.stock_qty === 0 || !catalog.restaurant.is_open) return;
+
+    // Do not trigger voice playback when customer clicks + Add
+    if (item.variants.length > 0 || item.addons.length > 0) {
+      setAutoPlayVoice(false);
+      setActiveItem(item);
+      return;
+    }
+
+    addItem({
+      menuItemId: item.id,
+      name: item.name,
+      imageUrl: item.image_url,
+      isVeg: item.is_veg,
+      gstPercent: item.gst_percent,
+      variantId: null,
+      variantName: null,
+      unitPrice: item.base_price,
+      addons: [],
+      quantity: 1,
+      specialInstructions: "",
+    });
+    const displayName =
+      lang === "mr" ? getMarathiDishDisplayName(item, tr) : item.name;
+    toast.success(`${t.added}: ${displayName}`);
   }
 
   if (gpsVerificationEnabled && !locationVerified && qrToken) {
@@ -338,16 +375,36 @@ export function CustomerMenuView({
             <div className="grid gap-3.5 sm:grid-cols-2">
               {filteredItems.map((item, idx) => {
                 const soldOut = !item.is_available || item.stock_qty === 0;
+                const isPlayingCard = playingDishId === item.id;
+                const displayDishName =
+                  lang === "mr" ? getMarathiDishDisplayName(item, tr) : item.name;
+                const displayDishDesc =
+                  lang === "mr"
+                    ? getMarathiDishDescription(item, tr)
+                    : item.description ?? "";
                 const startingPrice =
                   item.variants.length > 0
                     ? Math.min(...item.variants.map((v) => v.price))
                     : item.base_price;
 
-  return (
+                return (
                   <Card
                     key={item.id}
-                    className={`overflow-hidden transition ${
-                      soldOut ? "opacity-65" : "hover:border-amber-500/40"
+                    onClick={() => openDishWithVoice(item)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        openDishWithVoice(item);
+                      }
+                    }}
+                    className={`cursor-pointer overflow-hidden transition ${
+                      isPlayingCard
+                        ? "border-teal-600 ring-2 ring-teal-500/30 shadow-md"
+                        : soldOut
+                          ? "opacity-65"
+                          : "hover:border-amber-500/40"
                     }`}
                   >
                     <CardContent className="flex gap-3.5 p-3.5">
@@ -377,12 +434,18 @@ export function CustomerMenuView({
                       <div className="flex min-w-0 flex-1 flex-col justify-between">
                         <div>
                           <div className="flex items-start justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 min-w-0">
                               <VegIndicator isVeg={item.is_veg} />
                               <h2 className="truncate text-sm font-semibold">
-                                {tr(item.name)}
+                                {displayDishName}
                               </h2>
                             </div>
+                            {isPlayingCard ? (
+                              <Badge className="shrink-0 gap-1 bg-teal-600 text-white text-[10px]">
+                                <Volume2 className="h-2.5 w-2.5 animate-pulse" />
+                                {lang === "mr" ? "सुरू..." : "Playing"}
+                              </Badge>
+                            ) : null}
                           </div>
 
                           <div className="mt-1 flex flex-wrap gap-1">
@@ -400,9 +463,9 @@ export function CustomerMenuView({
                             ) : null}
                           </div>
 
-                          {item.description ? (
+                          {displayDishDesc ? (
                             <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                              {tr(item.description)}
+                              {displayDishDesc}
                             </p>
                           ) : null}
                         </div>
@@ -424,7 +487,7 @@ export function CustomerMenuView({
                             type="button"
                             size="sm"
                             disabled={soldOut || !catalog.restaurant.is_open}
-                            onClick={() => handleQuickOrModal(item)}
+                            onClick={(e) => handleQuickAdd(e, item)}
                             className="bg-amber-600 text-white hover:bg-amber-700"
                           >
                             {soldOut ? t.soldOut : t.add}
@@ -483,8 +546,13 @@ export function CustomerMenuView({
         item={activeItem}
         open={Boolean(activeItem)}
         translateText={tr}
+        autoPlayVoice={autoPlayVoice}
+        onPlayingDishChange={setPlayingDishId}
         onOpenChange={(open) => {
-          if (!open) setActiveItem(null);
+          if (!open) {
+            setActiveItem(null);
+            setPlayingDishId(null);
+          }
         }}
         onConfirm={(entry) => {
           addItem(entry);
@@ -496,7 +564,13 @@ export function CustomerMenuView({
     {/* FIXED 5-TAB NATIVE BOTTOM NAVIGATION BAR (Outside scrolling container to stay pinned to viewport) */}
     <CustomerBottomNav
       activeTab={activeTab}
-      onTabChange={setActiveTab}
+      onTabChange={(tab) => {
+        if (tab !== "menu") {
+          stopAllMarathiFoodVoices();
+          setPlayingDishId(null);
+        }
+        setActiveTab(tab);
+      }}
       lang={lang}
     />
     </>

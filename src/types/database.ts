@@ -81,7 +81,12 @@ export interface MenuItem {
   restaurant_id: string;
   category_id: string;
   name: string;
+  name_mr?: string | null;
   description: string | null;
+  description_mr?: string | null;
+  ingredients_mr?: string | null;
+  flavour_mr?: string | null;
+  preparation_mr?: string | null;
   image_url: string | null;
   base_price: number;
   gst_percent: number;

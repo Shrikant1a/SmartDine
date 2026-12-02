@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Edit, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { Edit, Loader2, Play, Plus, Square, Trash2, Upload, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,6 +19,8 @@ import {
 import { VegIndicator } from "@/components/customer/VegIndicator";
 import { formatINR } from "@/services/pricing";
 import { useAdminLanguage } from "@/hooks/useLanguage";
+import { useMarathiFoodVoice } from "@/hooks/useMarathiFoodVoice";
+import { buildMarathiDishNarration } from "@/lib/i18n/marathi-voice";
 import type { Category } from "@/types/database";
 import type { MenuItemWithOptions } from "@/services/customer-menu";
 import { toast } from "sonner";
@@ -52,6 +54,13 @@ export function MenuManager({
   const [categoryId, setCategoryId] = useState(categories[0]?.id ?? "");
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [nameMr, setNameMr] = useState("");
+  const [descriptionMr, setDescriptionMr] = useState("");
+  const [ingredientsMr, setIngredientsMr] = useState("");
+  const [flavourMr, setFlavourMr] = useState("");
+  const [preparationMr, setPreparationMr] = useState("");
+  const { playbackState, statusMessage, play: playVoicePreview, stop: stopVoicePreview } =
+    useMarathiFoodVoice();
   const [imageUrl, setImageUrl] = useState("");
   const [basePrice, setBasePrice] = useState("");
   const [gstPercent, setGstPercent] = useState("0");
@@ -68,6 +77,12 @@ export function MenuManager({
     setCategoryId(categories[0]?.id ?? "");
     setName("");
     setDescription("");
+    setNameMr("");
+    setDescriptionMr("");
+    setIngredientsMr("");
+    setFlavourMr("");
+    setPreparationMr("");
+    stopVoicePreview();
     setImageUrl("");
     setBasePrice("");
     setGstPercent("0");
@@ -86,6 +101,12 @@ export function MenuManager({
     setCategoryId(item.category_id);
     setName(item.name);
     setDescription(item.description ?? "");
+    setNameMr(item.name_mr ?? "");
+    setDescriptionMr(item.description_mr ?? "");
+    setIngredientsMr(item.ingredients_mr ?? "");
+    setFlavourMr(item.flavour_mr ?? "");
+    setPreparationMr(item.preparation_mr ?? "");
+    stopVoicePreview();
     setImageUrl(item.image_url ?? "");
     setBasePrice(String(item.base_price));
     setGstPercent(String(item.gst_percent));
@@ -141,6 +162,11 @@ export function MenuManager({
         categoryId,
         name,
         description,
+        nameMr,
+        descriptionMr,
+        ingredientsMr,
+        flavourMr,
+        preparationMr,
         imageUrl,
         basePrice: Number(basePrice),
         gstPercent: !isNaN(Number(gstPercent)) ? Number(gstPercent) : 0,
@@ -227,6 +253,68 @@ export function MenuManager({
 
   const catName = (id: string) =>
     categories.find((c) => c.id === id)?.name ?? "Uncategorized";
+
+  const marathiPreviewScript = useMemo(() => {
+    const draftItem: MenuItemWithOptions = {
+      id: editingId ?? "preview",
+      restaurant_id: "",
+      category_id: categoryId,
+      name: name || "Dish",
+      description: description || null,
+      name_mr: nameMr || null,
+      description_mr: descriptionMr || null,
+      ingredients_mr: ingredientsMr || null,
+      flavour_mr: flavourMr || null,
+      preparation_mr: preparationMr || null,
+      image_url: imageUrl || null,
+      base_price: Number(basePrice) || 0,
+      gst_percent: Number(gstPercent) || 0,
+      is_veg: isVeg,
+      is_recommended: isRecommended,
+      is_popular: isPopular,
+      is_available: isAvailable,
+      is_archived: false,
+      stock_qty: null,
+      low_stock_threshold: 5,
+      prep_time_mins: 15,
+      sort_order: 0,
+      created_at: "",
+      updated_at: "",
+      variants: variants
+        .filter((v) => v.name.trim())
+        .map((v, idx) => ({
+          id: `v-${idx}`,
+          menu_item_id: editingId ?? "preview",
+          name: v.name.trim(),
+          price: Number(v.price) || 0,
+          is_default: v.isDefault,
+          is_available: true,
+          sort_order: idx + 1,
+          created_at: "",
+          updated_at: "",
+        })),
+      addons: [],
+    };
+    return buildMarathiDishNarration(draftItem);
+  }, [
+    editingId,
+    categoryId,
+    name,
+    description,
+    nameMr,
+    descriptionMr,
+    ingredientsMr,
+    flavourMr,
+    preparationMr,
+    imageUrl,
+    basePrice,
+    gstPercent,
+    isVeg,
+    isRecommended,
+    isPopular,
+    isAvailable,
+    variants,
+  ]);
 
   return (
     <div className="space-y-6">
@@ -349,6 +437,119 @@ export function MenuManager({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
+            </div>
+
+            {/* Marathi Female Voice Assistant Details */}
+            <div className="rounded-xl border border-teal-500/25 bg-teal-500/5 p-3 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Volume2 className="h-4 w-4 text-teal-600" />
+                  <span className="text-xs font-bold uppercase tracking-wide text-teal-800 dark:text-teal-300">
+                    Marathi Voice &amp; Dish Details (मराठी माहिती)
+                  </span>
+                </div>
+                {playbackState === "playing" ? (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={stopVoicePreview}
+                    className="gap-1"
+                  >
+                    <Square className="h-3 w-3" />
+                    Stop Preview
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    disabled={playbackState === "loading"}
+                    onClick={() =>
+                      void playVoicePreview(editingId ?? "preview", marathiPreviewScript)
+                    }
+                    className="gap-1 border-teal-500/40 text-teal-700 dark:text-teal-300"
+                  >
+                    <Play className="h-3 w-3" />
+                    Preview Voice
+                  </Button>
+                )}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="itemNameMr" className="text-xs">
+                    Marathi Dish Name (मराठी नाव)
+                  </Label>
+                  <Input
+                    id="itemNameMr"
+                    placeholder="उदा. पनीर बटर मसाला"
+                    value={nameMr}
+                    onChange={(e) => setNameMr(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="itemFlavourMr" className="text-xs">
+                    Flavour in Marathi (चव)
+                  </Label>
+                  <Input
+                    id="itemFlavourMr"
+                    placeholder="उदा. सौम्य तिखट आणि क्रिमी"
+                    value={flavourMr}
+                    onChange={(e) => setFlavourMr(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <Label htmlFor="itemDescMr" className="text-xs">
+                  Marathi Description (मराठी वर्णन)
+                </Label>
+                <Textarea
+                  id="itemDescMr"
+                  rows={2}
+                  placeholder="उदा. ताज्या पनीरचे तुकडे आणि समृद्ध टोमॅटो-काजू ग्रेव्ही..."
+                  value={descriptionMr}
+                  onChange={(e) => setDescriptionMr(e.target.value)}
+                />
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1">
+                  <Label htmlFor="itemIngMr" className="text-xs">
+                    Ingredients in Marathi (मुख्य साहित्य)
+                  </Label>
+                  <Input
+                    id="itemIngMr"
+                    placeholder="उदा. पनीर, बटर, टोमॅटो, काजू"
+                    value={ingredientsMr}
+                    onChange={(e) => setIngredientsMr(e.target.value)}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label htmlFor="itemPrepMr" className="text-xs">
+                    Preparation in Marathi (बनवण्याची पद्धत)
+                  </Label>
+                  <Input
+                    id="itemPrepMr"
+                    placeholder="उदा. मंद आचेवर तंदूरमध्ये भाजलेले"
+                    value={preparationMr}
+                    onChange={(e) => setPreparationMr(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-lg border bg-card p-2 text-[11px] text-muted-foreground">
+                <span className="font-semibold text-foreground">
+                  Marathi Narration Preview:{" "}
+                </span>
+                {marathiPreviewScript}
+              </div>
+              {playbackState === "unavailable" && statusMessage ? (
+                <p className="text-[11px] text-amber-700 dark:text-amber-300">
+                  {statusMessage}
+                </p>
+              ) : null}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
