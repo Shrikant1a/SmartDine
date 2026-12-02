@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { EntertainmentZone } from "@/components/customer/EntertainmentZone";
 import { CUSTOMER_TRANSLATIONS, type Language } from "@/lib/i18n/customer";
 import { toast } from "sonner";
 
@@ -153,6 +154,9 @@ export function ServiceTabView({
           );
         })}
       </div>
+
+      {/* Entertainment Zone (Spotify, Instagram, News, YouTube) */}
+      <EntertainmentZone lang={lang} />
 
       {/* 5th Option: Other / Custom Note */}
       <Card className="border-border">
