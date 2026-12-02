@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Camera,
   ExternalLink,
@@ -259,7 +259,65 @@ const INSTAGRAM_LINKS = [
 export function EntertainmentZone({ lang }: { lang: Language }) {
   const [activeSection, setActiveSection] =
     useState<EntertainmentSection>(null);
+  const [renderedSection, setRenderedSection] =
+    useState<EntertainmentSection>(null);
   const [newsCategory, setNewsCategory] = useState<NewsCategory>("all");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handlePopState = (event: PopStateEvent) => {
+      const state = event.state as {
+        __restivoEntertainment?: EntertainmentSection;
+      } | null;
+      const nextSection = state?.__restivoEntertainment ?? null;
+      if (nextSection) {
+        setRenderedSection(nextSection);
+      }
+      setActiveSection(nextSection);
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+    };
+  }, []);
+
+  const openSection = useCallback(
+    (section: Exclude<EntertainmentSection, null>) => {
+      setRenderedSection(section);
+      setActiveSection(section);
+      if (typeof window !== "undefined") {
+        const currentState = window.history.state as {
+          __restivoEntertainment?: EntertainmentSection;
+        } | null;
+        if (currentState?.__restivoEntertainment !== section) {
+          window.history.pushState(
+            {
+              ...(window.history.state ?? {}),
+              __restivoEntertainment: section,
+            },
+            "",
+            window.location.href,
+          );
+        }
+      }
+    },
+    [],
+  );
+
+  const closeSection = useCallback(() => {
+    if (typeof window !== "undefined") {
+      const currentState = window.history.state as {
+        __restivoEntertainment?: EntertainmentSection;
+      } | null;
+      if (currentState?.__restivoEntertainment) {
+        // Pop the modal history entry so Android back/swipe stays on the Service tab
+        window.history.back();
+        return;
+      }
+    }
+    setActiveSection(null);
+  }, []);
 
   const filteredNews =
     newsCategory === "all"
@@ -327,7 +385,7 @@ export function EntertainmentZone({ lang }: { lang: Language }) {
             <button
               key={card.id}
               type="button"
-              onClick={() => setActiveSection(card.id)}
+              onClick={() => openSection(card.id)}
               className={`flex items-center gap-3 rounded-2xl border p-4 text-left transition-all duration-150 active:scale-95 bg-card shadow-sm ${card.cardClass}`}
             >
               <div
@@ -352,11 +410,11 @@ export function EntertainmentZone({ lang }: { lang: Language }) {
       <Dialog
         open={activeSection !== null}
         onOpenChange={(open) => {
-          if (!open) setActiveSection(null);
+          if (!open) closeSection();
         }}
       >
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-md">
-          {activeSection === "music" && (
+        <DialogContent className="max-h-[85vh] overflow-y-auto duration-200 sm:max-w-md">
+          {renderedSection === "music" && (
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-emerald-500">
@@ -393,7 +451,7 @@ export function EntertainmentZone({ lang }: { lang: Language }) {
             </>
           )}
 
-          {activeSection === "instagram" && (
+          {renderedSection === "instagram" && (
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-pink-500">
@@ -430,7 +488,7 @@ export function EntertainmentZone({ lang }: { lang: Language }) {
             </>
           )}
 
-          {activeSection === "news" && (
+          {renderedSection === "news" && (
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-blue-500">
@@ -521,7 +579,7 @@ export function EntertainmentZone({ lang }: { lang: Language }) {
             </>
           )}
 
-          {activeSection === "videos" && (
+          {renderedSection === "videos" && (
             <>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2 text-rose-500">
