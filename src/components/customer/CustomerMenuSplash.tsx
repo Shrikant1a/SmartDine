@@ -78,7 +78,7 @@ export function CustomerMenuSplash({
     >
       {/* Declarative audio element for instant native autoplay on supported browsers */}
       <audio
-        src="/audio/welcome-dhamaalwadi.mp3"
+        src="/audio/welcome-restivo.mp3"
         autoPlay
         playsInline
         preload="auto"

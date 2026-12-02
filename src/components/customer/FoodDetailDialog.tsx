@@ -169,11 +169,10 @@ export function FoodDetailDialog({
                       type="button"
                       disabled={!variant.is_available}
                       onClick={() => setSelectedVariantId(variant.id)}
-                      className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-left text-sm transition ${
-                        selected
+                      className={`flex items-center justify-between rounded-lg border px-3 py-2.5 text-left text-sm transition ${selected
                           ? "border-amber-600 bg-amber-50/70 ring-1 ring-amber-600 dark:bg-amber-950/30"
                           : "hover:bg-muted/50"
-                      } ${!variant.is_available ? "cursor-not-allowed opacity-50" : ""}`}
+                        } ${!variant.is_available ? "cursor-not-allowed opacity-50" : ""}`}
                     >
                       <span className="font-medium">
                         {tr(variant.name)}
@@ -201,19 +200,17 @@ export function FoodDetailDialog({
                       type="button"
                       disabled={!addon.is_available}
                       onClick={() => toggleAddon(addon.id)}
-                      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition ${
-                        checked
+                      className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left text-sm transition ${checked
                           ? "border-amber-600 bg-amber-50/70 dark:bg-amber-950/30"
                           : "hover:bg-muted/50"
-                      } ${!addon.is_available ? "cursor-not-allowed opacity-50" : ""}`}
+                        } ${!addon.is_available ? "cursor-not-allowed opacity-50" : ""}`}
                     >
                       <span className="flex items-center gap-2">
                         <span
-                          className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${
-                            checked
+                          className={`flex h-4 w-4 items-center justify-center rounded border text-[10px] ${checked
                               ? "border-amber-600 bg-amber-600 text-white"
                               : "border-muted-foreground/40"
-                          }`}
+                            }`}
                         >
                           {checked ? "✓" : ""}
                         </span>

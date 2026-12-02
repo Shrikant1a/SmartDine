@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const AUDIO_SRC = "/audio/welcome-dhamaalwadi.mp3";
-const FALLBACK_TEXT = "अरे व्वा! व्हेरी व्हेरी गुड! वेलकम टू धमालवाडी! काय मग राव, धमालवाडी मध्ये आपलं अगदी मनापासून स्वागत आहे!";
+const AUDIO_SRC = "/audio/welcome-restivo.mp3";
+const FALLBACK_TEXT = "नमस्कार! आमच्या रेस्टॉरंटमध्ये आपलं मनःपूर्वक स्वागत आहे. मेनू पहा आणि जे आवडेल ते मागवा. धन्यवाद!";
 
 let globalAudio: HTMLAudioElement | null = null;
 
