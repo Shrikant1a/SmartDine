@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import { CustomerHeader } from "@/components/layout/CustomerHeader";
+import { PersistentCustomerBottomNav } from "@/components/customer/PersistentCustomerBottomNav";
 import { Footer } from "@/components/layout/Footer";
 import { getCustomerMenuCatalog } from "@/services/customer-menu";
 
@@ -23,8 +25,13 @@ export default async function CustomerLayout({
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <CustomerHeader restaurantName={restaurantName} logoUrl={logoUrl} />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">{children}</main>
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-24 sm:pb-28">
+        {children}
+      </main>
       <Footer hasBottomNav />
+      <Suspense fallback={null}>
+        <PersistentCustomerBottomNav />
+      </Suspense>
     </div>
   );
 }

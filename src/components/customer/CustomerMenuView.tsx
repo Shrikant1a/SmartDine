@@ -18,7 +18,7 @@ import { WifiDialogButton } from "@/components/customer/WifiDialogButton";
 import { CallWaiterButton } from "@/components/customer/CallWaiterButton";
 import { FoodDetailDialog } from "@/components/customer/FoodDetailDialog";
 import { LocationVerificationGate } from "@/components/customer/LocationVerificationGate";
-import { CustomerBottomNav, type CustomerTab } from "@/components/customer/CustomerBottomNav";
+import { type CustomerTab } from "@/components/customer/CustomerBottomNav";
 import { CustomerMenuSplash } from "@/components/customer/CustomerMenuSplash";
 import { useWelcomeVoiceNote } from "@/hooks/useWelcomeVoiceNote";
 import { CartTabView } from "@/components/customer/tabs/CartTabView";
@@ -145,6 +145,11 @@ export function CustomerMenuView({
       }
       setActiveItem(null);
       setActiveTab(nextTab);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("restivo-customer-tab-sync", { detail: nextTab }),
+        );
+      }
 
       if (typeof window !== "undefined") {
         const currentNav = extractCustomerNavState(window.history.state);
@@ -197,6 +202,20 @@ export function CustomerMenuView({
     }
     setActiveItem(null);
   }, []);
+
+  // Listen for tab selections from the persistent layout bottom navigation bar
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleTabSelect = (e: Event) => {
+      if (e instanceof CustomEvent && typeof e.detail === "string") {
+        navigateTab(e.detail as CustomerTab);
+      }
+    };
+    window.addEventListener("restivo-customer-tab-select", handleTabSelect);
+    return () => {
+      window.removeEventListener("restivo-customer-tab-select", handleTabSelect);
+    };
+  }, [navigateTab]);
 
   // Set table context and ensure session cookie / verification
   useEffect(() => {
@@ -675,13 +694,6 @@ export function CustomerMenuView({
         }}
       />
     </div>
-
-    {/* FIXED 5-TAB NATIVE BOTTOM NAVIGATION BAR (Outside scrolling container to stay pinned to viewport) */}
-    <CustomerBottomNav
-      activeTab={activeTab}
-      onTabChange={navigateTab}
-      lang={lang}
-    />
     </>
   );
 }
