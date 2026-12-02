@@ -55,10 +55,14 @@ export function buildMarathiDishNarration(
 
   const parts: string[] = [];
 
-  // 1. Dish name & Veg/Non-Veg type
-  parts.push(
-    `${dishNameMr}. हा एक ${item.is_veg ? "शुद्ध शाकाहारी" : "मांसाहारी"} पदार्थ आहे.`,
-  );
+  // 1. Dish name & Veg/Non-Veg type (if specified)
+  if (item.is_veg === true) {
+    parts.push(`${dishNameMr}. हा एक शुद्ध शाकाहारी पदार्थ आहे.`);
+  } else if (item.is_veg === false) {
+    parts.push(`${dishNameMr}. हा एक मांसाहारी पदार्थ आहे.`);
+  } else {
+    parts.push(`${dishNameMr}.`);
+  }
 
   // 2. What the dish is (description)
   if (descMr) {

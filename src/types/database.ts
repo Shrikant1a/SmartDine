@@ -90,7 +90,7 @@ export interface MenuItem {
   image_url: string | null;
   base_price: number;
   gst_percent: number;
-  is_veg: boolean;
+  is_veg: boolean | null;
   is_recommended: boolean;
   is_popular: boolean;
   is_available: boolean;

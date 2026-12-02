@@ -1,4 +1,5 @@
-export function VegIndicator({ isVeg }: { isVeg: boolean }) {
+export function VegIndicator({ isVeg }: { isVeg: boolean | null | undefined }) {
+  if (isVeg === null || isVeg === undefined) return null;
   return (
     <span
       title={isVeg ? "Vegetarian" : "Non-Vegetarian"}

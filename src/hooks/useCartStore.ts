@@ -14,7 +14,7 @@ export interface CartEntry {
   menuItemId: string;
   name: string;
   imageUrl: string | null;
-  isVeg: boolean;
+  isVeg: boolean | null;
   gstPercent: number;
   variantId: string | null;
   variantName: string | null;

@@ -168,10 +168,10 @@ export function CustomerMenuView({
       if (selectedCategory !== "all" && item.category_id !== selectedCategory) {
         return false;
       }
-      if (dietFilter === "veg" && !item.is_veg) {
+      if (dietFilter === "veg" && item.is_veg !== true) {
         return false;
       }
-      if (dietFilter === "non-veg" && item.is_veg) {
+      if (dietFilter === "non-veg" && item.is_veg !== false) {
         return false;
       }
       if (q) {

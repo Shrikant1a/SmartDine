@@ -36,7 +36,7 @@ export const menuItemInputSchema = z.object({
   imageUrl: z.string().trim().url("Must be a valid image URL").optional().or(z.literal("")),
   basePrice: z.number().min(0, "Price must be >= 0").max(100000),
   gstPercent: z.number().min(0).max(28).default(0),
-  isVeg: z.boolean().default(true),
+  isVeg: z.boolean().nullable().default(null),
   isRecommended: z.boolean().default(false),
   isPopular: z.boolean().default(false),
   isAvailable: z.boolean().default(true),

@@ -65,7 +65,7 @@ export function MenuManager({
   const [basePrice, setBasePrice] = useState("");
   const [gstPercent, setGstPercent] = useState("0");
   const [stockQty, setStockQty] = useState("");
-  const [isVeg, setIsVeg] = useState(true);
+  const [isVeg, setIsVeg] = useState<boolean | null>(null);
   const [isRecommended, setIsRecommended] = useState(false);
   const [isPopular, setIsPopular] = useState(false);
   const [isAvailable, setIsAvailable] = useState(true);
@@ -87,7 +87,7 @@ export function MenuManager({
     setBasePrice("");
     setGstPercent("0");
     setStockQty("");
-    setIsVeg(true);
+    setIsVeg(null);
     setIsRecommended(false);
     setIsPopular(false);
     setIsAvailable(true);
@@ -615,8 +615,8 @@ export function MenuManager({
               <label className="flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={isVeg}
-                  onChange={() => setIsVeg(true)}
+                  checked={isVeg === true}
+                  onChange={() => setIsVeg((prev) => (prev === true ? null : true))}
                 />
                 <VegIndicator isVeg={true} />
                 Vegetarian
@@ -624,8 +624,8 @@ export function MenuManager({
               <label className="flex items-center gap-1.5 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={!isVeg}
-                  onChange={() => setIsVeg(false)}
+                  checked={isVeg === false}
+                  onChange={() => setIsVeg((prev) => (prev === false ? null : false))}
                 />
                 <VegIndicator isVeg={false} />
                 Non-vegetarian
