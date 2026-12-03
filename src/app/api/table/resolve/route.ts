@@ -73,13 +73,30 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const dbSession = await createTableSessionRecord({
-      restaurantId: table.restaurant_id,
-      tableId: table.id,
-      tokenVersion: table.token_version,
-      verificationStatus: "bypassed_disabled",
-      sessionExpiryMinutes: restaurant?.session_expiry_minutes ?? 30,
-    });
+    const sessionExpiryMinutes = restaurant?.session_expiry_minutes ?? 30;
+    let sessionId: string | undefined;
+    let ttlSeconds = Math.max(5, sessionExpiryMinutes) * 60;
+    let expiresAt = new Date(Date.now() + ttlSeconds * 1000).toISOString();
+
+    try {
+      const dbSession = await createTableSessionRecord({
+        restaurantId: table.restaurant_id,
+        tableId: table.id,
+        tokenVersion: table.token_version,
+        verificationStatus: "bypassed_disabled",
+        sessionExpiryMinutes,
+      });
+      sessionId = dbSession.sessionId;
+      ttlSeconds = dbSession.ttlSeconds;
+      expiresAt = dbSession.expiresAt;
+    } catch (sessionErr) {
+      // If migration 0008 (table_sessions) is not yet applied and GPS is disabled,
+      // fall back to a signed HMAC table session cookie so QR ordering still works.
+      console.warn(
+        "[api/table/resolve] Falling back to stateless signed table session:",
+        sessionErr,
+      );
+    }
 
     const env = getServerEnv();
     const signedCookie = signTableSession(
@@ -88,17 +105,17 @@ export async function POST(request: NextRequest) {
         restaurantId: table.restaurant_id,
         tableNumber: table.table_number,
         tokenVersion: table.token_version,
-        sessionId: dbSession.sessionId,
+        sessionId,
         gpsVerified: false,
       },
       env.TABLE_SESSION_SECRET,
-      dbSession.ttlSeconds,
+      ttlSeconds,
     );
 
     const response = NextResponse.json({
       ok: true,
       requiresLocationVerification: false,
-      expiresAt: dbSession.expiresAt,
+      expiresAt,
       table: {
         id: table.id,
         restaurantId: table.restaurant_id,
@@ -112,7 +129,7 @@ export async function POST(request: NextRequest) {
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: dbSession.ttlSeconds,
+      maxAge: ttlSeconds,
     });
 
     return response;
