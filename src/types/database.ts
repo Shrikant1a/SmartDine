@@ -29,6 +29,16 @@ export interface Restaurant {
   max_gps_accuracy_meters: number;
   session_expiry_minutes: number;
   gps_verification_enabled: boolean;
+  sms_enabled?: boolean;
+  whatsapp_enabled?: boolean;
+  sms_provider?: "twilio" | "msg91" | "fast2sms" | "webhook";
+  sms_sender_id?: string | null;
+  sms_dlt_template_id?: string | null;
+  sms_webhook_url?: string | null;
+  whatsapp_business_name?: string | null;
+  whatsapp_phone_number_id?: string | null;
+  whatsapp_template_name?: string | null;
+  notification_message_template?: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -220,12 +230,14 @@ export interface NotificationLog {
   id: string;
   restaurant_id: string;
   order_id: string | null;
-  channel: "whatsapp" | "system";
+  channel: "sms" | "whatsapp" | "system";
   event_type: string;
+  event_key?: string | null;
+  customer_name?: string | null;
   recipient: string;
   template_name: string | null;
   payload: Record<string, unknown> | null;
-  status: "queued" | "sent" | "failed" | "skipped";
+  status: "queued" | "sent" | "delivered" | "failed" | "skipped";
   provider_message_id: string | null;
   error_message: string | null;
   retry_count: number;

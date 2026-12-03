@@ -203,7 +203,14 @@ export async function getAdminRestaurantSettings(restaurantId: string) {
     .eq("id", restaurantId)
     .single();
 
-  return data as Restaurant | null;
+  if (!data) return null;
+
+  const safeRestaurant = { ...(data as Record<string, unknown>) };
+  delete safeRestaurant.sms_api_key_encrypted;
+  delete safeRestaurant.sms_api_secret_encrypted;
+  delete safeRestaurant.whatsapp_access_token_encrypted;
+
+  return safeRestaurant as unknown as Restaurant;
 }
 
 export async function getAdminFeedbackAndNotificationsData(restaurantId: string) {

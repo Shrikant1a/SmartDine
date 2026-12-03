@@ -5,12 +5,15 @@ export interface WhatsAppTemplateRequest {
   templateName: string;
   languageCode?: string;
   bodyParameters: string[];
+  phoneNumberId?: string | null;
+  accessToken?: string | null;
 }
 
 export interface WhatsAppSendResult {
   status: "sent" | "failed" | "skipped";
   providerMessageId?: string;
   errorMessage?: string;
+  retryCount?: number;
 }
 
 export function isWhatsAppConfigured(): boolean {
@@ -41,8 +44,9 @@ export function normalizeWhatsAppPhone(raw: string): string | null {
 export async function sendWhatsAppTemplate(
   req: WhatsAppTemplateRequest,
 ): Promise<WhatsAppSendResult> {
-  const token = process.env.WHATSAPP_TOKEN;
-  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  const token = req.accessToken?.trim() || process.env.WHATSAPP_TOKEN;
+  const phoneNumberId =
+    req.phoneNumberId?.trim() || process.env.WHATSAPP_PHONE_NUMBER_ID;
 
   if (!token || !phoneNumberId) {
     return {
@@ -81,7 +85,8 @@ export async function sendWhatsAppTemplate(
   };
 
   let lastError = "Unknown WhatsApp API error";
-  for (let attempt = 0; attempt < 2; attempt++) {
+  let retryCount = 0;
+  for (let attempt = 0; attempt < 3; attempt++) {
     try {
       const res = await fetch(endpoint, {
         method: "POST",
@@ -101,18 +106,24 @@ export async function sendWhatsAppTemplate(
         return {
           status: "sent",
           providerMessageId: data.messages[0].id,
+          retryCount,
         };
       }
 
       lastError = data.error?.message ?? `HTTP ${res.status}`;
-      if (res.status < 500) break; // do not retry 4xx client/template errors
+      if (res.status < 500 && res.status !== 429) break; // do not retry 4xx client/template errors
     } catch (err) {
       lastError = err instanceof Error ? err.message : "Network error";
+    }
+    if (attempt < 2) {
+      retryCount += 1;
+      await new Promise((r) => setTimeout(r, 300 * (attempt + 1)));
     }
   }
 
   return {
     status: "failed",
     errorMessage: lastError,
+    retryCount,
   };
 }

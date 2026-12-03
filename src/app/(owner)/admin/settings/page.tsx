@@ -3,6 +3,7 @@ import { Settings } from "lucide-react";
 import { requireStaffRole } from "@/lib/auth/session";
 import { getAdminRestaurantSettings } from "@/services/admin-server";
 import { SettingsManager } from "@/components/dashboard/SettingsManager";
+import { NotificationSettingsCard } from "@/components/dashboard/NotificationSettingsCard";
 import { OwnerPasswordCard } from "@/components/dashboard/OwnerPasswordCard";
 import { isWhatsAppConfigured } from "@/lib/whatsapp/client";
 import { EmptyState } from "@/components/shared/EmptyState";
@@ -26,6 +27,7 @@ async function OwnerSettingsContent() {
 
   return (
     <SettingsManager restaurant={restaurant}>
+      <NotificationSettingsCard />
       <OwnerPasswordCard
         ownerEmail={session.email}
         ownerPhone={

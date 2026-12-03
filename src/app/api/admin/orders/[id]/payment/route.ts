@@ -4,6 +4,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { uuidSchema } from "@/lib/validation/common";
 import { markPaymentPaidSchema } from "@/lib/validation/admin";
 import { recordLoyaltyStamp, removeLoyaltyStamp } from "@/services/loyalty-server";
+import { maybeTriggerOrderCompletionNotifications } from "@/services/notifications";
 
 export async function PATCH(
   request: NextRequest,
@@ -124,6 +125,12 @@ export async function PATCH(
       old_values: { payment_status: order.payment_status },
       new_values: { payment_status: parsed.data.paymentStatus },
     });
+
+    if (parsed.data.paymentStatus === "paid") {
+      void maybeTriggerOrderCompletionNotifications(order.id).catch((err) =>
+        console.error("[admin/orders/payment] Notification dispatch error:", err),
+      );
+    }
 
     return NextResponse.json({ ok: true });
   } catch (err) {

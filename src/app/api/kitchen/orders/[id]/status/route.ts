@@ -4,7 +4,10 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { uuidSchema } from "@/lib/validation/common";
 import { updateOrderStatusSchema } from "@/lib/validation/kitchen";
 import { canStaffTransitionOrder } from "@/services/kitchen";
-import { notifyCustomerOrderReady } from "@/services/notifications";
+import {
+  maybeTriggerOrderCompletionNotifications,
+  notifyCustomerOrderReady,
+} from "@/services/notifications";
 import type { OrderStatus } from "@/constants/roles";
 
 export async function PATCH(
@@ -132,6 +135,12 @@ export async function PATCH(
         customerPhone: updated.customer_phone,
         whatsappConsent: Boolean(updated.whatsapp_consent),
       }).catch(() => {});
+    }
+
+    if (toStatus === "served") {
+      void maybeTriggerOrderCompletionNotifications(updated.id).catch((err) =>
+        console.error("[kitchen/orders/status] Notification dispatch error:", err),
+      );
     }
 
     return NextResponse.json({ ok: true, order: updated });

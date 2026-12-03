@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { verifyRazorpayWebhookSignature } from "@/lib/payments/razorpay";
 import { recordLoyaltyStamp } from "@/services/loyalty-server";
+import { maybeTriggerOrderCompletionNotifications } from "@/services/notifications";
 
 interface RazorpayWebhookPayload {
   event?: string;
@@ -149,6 +150,11 @@ export async function POST(request: NextRequest) {
             billId: ord.id,
           });
         }
+
+        // Dispatch SMS & WhatsApp thank-you notifications asynchronously if order is already served
+        void maybeTriggerOrderCompletionNotifications(paymentRow.order_id).catch(
+          (err) => console.error("[webhook] Notification dispatch error:", err),
+        );
 
         if (ord?.table_id) {
           const { data: remainingOrders } = await admin

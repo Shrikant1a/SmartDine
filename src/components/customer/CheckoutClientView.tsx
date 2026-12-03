@@ -30,6 +30,7 @@ import { useCartStore } from "@/hooks/useCartStore";
 import { launchRazorpayForOrder } from "@/components/customer/RazorpayCheckoutButton";
 import { calculateOrderPricing, formatINR } from "@/services/pricing";
 import { useLanguage } from "@/hooks/useLanguage";
+import { normalizeIndianMobile } from "@/lib/validation/common";
 import type { PaymentMode } from "@/constants/roles";
 import { toast } from "sonner";
 
@@ -51,7 +52,7 @@ export function CheckoutClientView({
   const [paymentMode, setPaymentMode] = useState<PaymentMode>("cash_table");
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
-  const [whatsappConsent, setWhatsappConsent] = useState(false);
+  const [whatsappConsent, setWhatsappConsent] = useState(true);
   const [specialInstructions, setSpecialInstructions] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -92,6 +93,18 @@ export function CheckoutClientView({
     e.preventDefault();
     if (submitting) return;
     setError(null);
+
+    const rawPhone = customerPhone.trim();
+    const normalizedPhone = rawPhone ? normalizeIndianMobile(rawPhone) : null;
+    if (rawPhone && !normalizedPhone) {
+      setError(
+        lang === "mr"
+          ? "कृपया वैध १० अंकी भारतीय मोबाईल नंबर (+91) टाका."
+          : "Please enter a valid 10-digit Indian mobile number (+91).",
+      );
+      return;
+    }
+
     setSubmitting(true);
 
     const submissionIdempotencyKey =
@@ -106,8 +119,8 @@ export function CheckoutClientView({
         body: JSON.stringify({
           paymentMode,
           customerName: customerName.trim() || undefined,
-          customerPhone: customerPhone.trim() || undefined,
-          whatsappConsent: Boolean(customerPhone.trim() && whatsappConsent),
+          customerPhone: normalizedPhone || undefined,
+          whatsappConsent: Boolean(normalizedPhone && whatsappConsent),
           specialInstructions: specialInstructions.trim() || undefined,
           idempotencyKey: submissionIdempotencyKey,
           items: items.map((entry) => ({
