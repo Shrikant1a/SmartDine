@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Banknote, Eye, RefreshCw, Search } from "lucide-react";
+import { Banknote, Eye, MessageCircle, MessageSquare, RefreshCw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -37,6 +37,14 @@ export function OrdersManager({
   const [paymentFilter, setPaymentFilter] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [selectedOrder, setSelectedOrder] = useState<AdminOrderRow | null>(null);
+  const [shareReceipt, setShareReceipt] = useState<{
+    phone: string;
+    orderNumber: string;
+    whatsappUrl: string;
+    smsUrl: string;
+    message: string;
+    autoEnabled: boolean;
+  } | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchLatestOrders = useCallback(async (isManual = false) => {
@@ -96,6 +104,9 @@ export function OrdersManager({
       ),
     );
     toast.success(`Marked ${order.order_number} as Paid`);
+    if (data.shareLinks) {
+      setShareReceipt(data.shareLinks);
+    }
   }
 
   async function refundOrder(order: AdminOrderRow) {
@@ -248,8 +259,8 @@ export function OrdersManager({
                   </span>
 
                   {order.payment_mode !== "online" &&
-                  order.payment_status === "pending" &&
-                  order.status !== "cancelled" ? (
+                    order.payment_status === "pending" &&
+                    order.status !== "cancelled" ? (
                     <Button
                       type="button"
                       size="sm"
@@ -342,6 +353,50 @@ export function OrdersManager({
               <div className="flex justify-between font-bold">
                 <span>Total</span>
                 <span>{formatINR(selectedOrder.total_amount)}</span>
+              </div>
+            </div>
+          ) : null}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog
+        open={Boolean(shareReceipt)}
+        onOpenChange={(open) => !open && setShareReceipt(null)}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              Send Paid Bill ({shareReceipt?.orderNumber})
+            </DialogTitle>
+          </DialogHeader>
+          {shareReceipt ? (
+            <div className="space-y-3 text-sm">
+              <p className="text-xs text-muted-foreground">
+                Customer: <span className="font-semibold text-foreground">{shareReceipt.phone}</span>
+                {shareReceipt.autoEnabled
+                  ? " • Auto-notification triggered. You can also send manually below:"
+                  : " • Tap below to send directly with WhatsApp or SMS (no extra app needed):"}
+              </p>
+              <pre className="max-h-48 overflow-y-auto whitespace-pre-wrap rounded-lg border bg-muted/30 p-3 font-sans text-xs">
+                {shareReceipt.message}
+              </pre>
+              <div className="grid grid-cols-2 gap-2">
+                <a
+                  href={shareReceipt.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-emerald-600 px-3 py-2 text-xs font-semibold text-white hover:bg-emerald-700"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Send via WhatsApp
+                </a>
+                <a
+                  href={shareReceipt.smsUrl}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-md bg-amber-600 px-3 py-2 text-xs font-semibold text-white hover:bg-amber-700"
+                >
+                  <MessageSquare className="h-4 w-4" />
+                  Send via SMS
+                </a>
               </div>
             </div>
           ) : null}

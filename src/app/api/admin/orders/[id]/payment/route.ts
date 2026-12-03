@@ -1,10 +1,14 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { AuthorizationError, requireApiStaffPermission } from "@/lib/auth/session";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { uuidSchema } from "@/lib/validation/common";
+import { uuidSchema, normalizeIndianMobile } from "@/lib/validation/common";
 import { markPaymentPaidSchema } from "@/lib/validation/admin";
 import { recordLoyaltyStamp, removeLoyaltyStamp } from "@/services/loyalty-server";
 import { maybeTriggerOrderCompletionNotifications } from "@/services/notifications";
+import {
+  formatNotificationDate,
+  formatThankYouMessage,
+} from "@/lib/notifications/template";
 
 export async function PATCH(
   request: NextRequest,
@@ -37,7 +41,9 @@ export async function PATCH(
     const admin = createSupabaseAdminClient();
     const { data: order, error: fetchErr } = await admin
       .from("orders")
-      .select("id, restaurant_id, table_id, payment_mode, payment_status, customer_name, customer_phone")
+      .select(
+        "id, restaurant_id, table_id, order_number, total_amount, payment_mode, payment_status, customer_name, customer_phone",
+      )
       .eq("id", parsedId.data)
       .eq("restaurant_id", session.staff.restaurant_id)
       .maybeSingle();
@@ -126,13 +132,55 @@ export async function PATCH(
       new_values: { payment_status: parsed.data.paymentStatus },
     });
 
+    let shareLinks: {
+      phone: string;
+      orderNumber: string;
+      whatsappUrl: string;
+      smsUrl: string;
+      message: string;
+      autoEnabled: boolean;
+    } | null = null;
+
     if (parsed.data.paymentStatus === "paid") {
       void maybeTriggerOrderCompletionNotifications(order.id).catch((err) =>
         console.error("[admin/orders/payment] Notification dispatch error:", err),
       );
+
+      const normalizedPhone = order.customer_phone
+        ? normalizeIndianMobile(order.customer_phone)
+        : null;
+      if (normalizedPhone) {
+        const { data: restaurant } = await admin
+          .from("restaurants")
+          .select("name, notification_message_template, sms_enabled, whatsapp_enabled")
+          .eq("id", session.staff.restaurant_id)
+          .maybeSingle();
+
+        const message = formatThankYouMessage(
+          restaurant?.notification_message_template,
+          {
+            hotelName: restaurant?.name ?? "Hotel",
+            orderId: order.order_number,
+            amount: Number(order.total_amount).toFixed(2),
+            date: formatNotificationDate(nowIso),
+          },
+        );
+        const waDigits = normalizedPhone.replace(/^\+/, "");
+        const encodedMsg = encodeURIComponent(message);
+        shareLinks = {
+          phone: normalizedPhone,
+          orderNumber: order.order_number,
+          whatsappUrl: `https://wa.me/${waDigits}?text=${encodedMsg}`,
+          smsUrl: `sms:${normalizedPhone}?body=${encodedMsg}`,
+          message,
+          autoEnabled: Boolean(
+            restaurant?.sms_enabled || restaurant?.whatsapp_enabled,
+          ),
+        };
+      }
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, shareLinks });
   } catch (err) {
     if (err instanceof AuthorizationError) {
       return NextResponse.json({ error: err.message }, { status: err.statusCode });
